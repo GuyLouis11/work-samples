@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical writing · Guy Sphatt · Work samples</title>
+<meta name="description" content="Developer documentation samples: getting-started guides, CLI and API references, and troubleshooting.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="./" aria-current=page>Technical writing</a><a href="../case-studies/">Case studies</a><a href="../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a></nav>
+
+<article>
+<h1 id="technical-writing">Technical writing<a class="headerlink" href="#technical-writing" title="Link to this section">#</a></h1>
+<p class="lede">Two documentation sets for tools I built and use. I wrote each page from the source code and from my own test runs, so every flag, default, error message, and timing comes from the real thing.</p>
+
+<h2 id="cloud-gpu-rendering-toolkit">Cloud GPU rendering toolkit<a class="headerlink" href="#cloud-gpu-rendering-toolkit" title="Link to this section">#</a></h2>
+<p>Bash scripts that render Remotion (React) videos on rented Runpod GPU pods: create a pod, set it up, render with parallel processes, join the parts, and copy the video back.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Type</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="gpu-rendering/">Render a Remotion video on a cloud GPU pod</a></td>
+<td>Getting-started guide</td>
+<td>A task from zero to a finished file in six steps, with expected output and measured results.</td>
+</tr>
+<tr>
+<td><a href="gpu-rendering/cli-reference/">Command reference</a></td>
+<td>CLI reference</td>
+<td>Every script's arguments, environment variables, outputs, and exit codes.</td>
+</tr>
+<tr>
+<td><a href="gpu-rendering/troubleshooting/">Troubleshooting</a></td>
+<td>Troubleshooting</td>
+<td>Real failures from setup, rendering, and joining, each with the cause and the fix.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lumen-developer-docs">Lumen developer docs<a class="headerlink" href="#lumen-developer-docs" title="Link to this section">#</a></h2>
+<p>Lumen is a local Node.js app that runs Claude Code and Codex CLI workers on goals typed into a browser page.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Type</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lumen/">Overview</a></td>
+<td>Concepts</td>
+<td>Key terms, goal modes, and the safety limits built into the code.</td>
+</tr>
+<tr>
+<td><a href="lumen/getting-started/">Getting started</a></td>
+<td>Install guide</td>
+<td>Prerequisites, install, first goal, stop and restart behavior.</td>
+</tr>
+<tr>
+<td><a href="lumen/api-reference/">HTTP API reference</a></td>
+<td>API reference</td>
+<td>Each route with its body fields, responses, errors, and source line references.</td>
+</tr>
+<tr>
+<td><a href="lumen/events/">Event stream reference</a></td>
+<td>Event reference</td>
+<td>The server-sent event shape, the replay rules, every event type, and a client example.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-i-write">How I write<a class="headerlink" href="#how-i-write" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Task first.</strong> Guides start from what the reader is trying to do, and every step ends with what they should see.</li>
+<li><strong>From the source.</strong> Reference pages are checked against the code. Where a script's comment and its code disagree, the docs follow the code.</li>
+<li><strong>Measured, not guessed.</strong> Timings are marked <em>measured</em> and come from real runs.</li>
+<li><strong>Plain words.</strong> Short sentences, active voice, one term for one thing, and no secrets, keys, or personal paths in examples.</li>
+</ul>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

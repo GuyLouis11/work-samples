@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render a Remotion video on a cloud GPU pod · Guy Sphatt · Work samples</title>
+<meta name="description" content="This guide takes you from no pod to a finished MP4. You start a Runpod GPU pod, copy a Remotion project to it, render the video with several processes in parallel, and download the result. Expect abou">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../" aria-current=page>Technical writing</a><a href="../../case-studies/">Case studies</a><a href="../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Technical writing</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="./" aria-current="page">Render a Remotion video on a cloud GPU pod</a></li><li><a href="cli-reference/">Command reference</a></li><li><a href="troubleshooting/">Troubleshooting</a></li></ol></nav>
+<article>
+<h1 id="render-a-remotion-video-on-a-cloud-gpu-pod">Render a Remotion video on a cloud GPU pod<a class="headerlink" href="#render-a-remotion-video-on-a-cloud-gpu-pod" title="Link to this section">#</a></h1>
+<p>This guide takes you from no pod to a finished MP4. You start a Runpod GPU pod, copy a Remotion project to it, render the video with several processes in parallel, and download the result. Expect about 10 minutes the first time. After that a fresh pod is ready in under 2 minutes.</p>
+<div class="admonition info">
+<p class="admonition-title">About this sample</p>
+<p>I built this toolkit to keep long renders off my workstation, and I wrote this guide from its scripts and from my own timed test runs on 2026-11-10. Every number marked <em>measured</em> came from a real pod. Project names and paths are generic placeholders.</p>
+</div>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>Your PC (Git Bash)                          Runpod GPU pod (Ubuntu)
+──────────────────                          ───────────────────────
+rp.sh ── REST API ──► create / stop / delete pod
+tar | ssh ──────────► /workspace/studio     (project source)
+ssh ────────────────► setup_pod.sh          (Node 22, fonts, browser)
+ssh ────────────────► render_parts.sh       (N Remotion processes → join)
+scp ◄─────────────── out/&lt;name&gt;_&lt;first&gt;-&lt;last&gt;.mp4
+</code></pre></div>
+<p>One Remotion process cannot keep a pod busy. Chrome renders WebGL on a single GPU thread, so raising <code>--concurrency</code> past 4 gave no extra speed in testing. <code>render_parts.sh</code> runs several Remotion processes side by side instead, each on its own frame range, and joins the parts without re-encoding.</p>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Runpod account and API key</td>
+<td>Store the key in the Windows user environment variable <code>RUNPOD_API_KEY</code>. <code>rp.sh</code> reads it from there and never prints it.</td>
+</tr>
+<tr>
+<td>An SSH key pair</td>
+<td><code>~/.ssh/id_ed25519</code> and <code>~/.ssh/id_ed25519.pub</code>. The public half goes into the pod's <code>PUBLIC_KEY</code> variable.</td>
+</tr>
+<tr>
+<td>Git Bash</td>
+<td>Every PC-side command below runs in Git Bash from the project folder.</td>
+</tr>
+<tr>
+<td>A Remotion project</td>
+<td>With <code>package.json</code>, <code>package-lock.json</code>, and the toolkit in <code>tools/pod/</code>.</td>
+</tr>
+<tr>
+<td>FFmpeg on your PC</td>
+<td>Only if you join parts from several pods on the PC.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Pods bill by the second while they run</p>
+<p>Stop or delete the pod when the render is done (step 6). A pod with no volume costs nothing once it is stopped.</p>
+</div>
+<h2 id="step-1-create-a-pod">Step 1: Create a pod<a class="headerlink" href="#step-1-create-a-pod" title="Link to this section">#</a></h2>
+<ol>
+<li>
+<p>Write the request body. The GPU list is a preference order; take whichever is in stock.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PUB</span><span class="o">=</span><span class="k">$(</span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r\n'</span><span class="w"> </span>&lt;<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="k">)</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/tmp/pod.json<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<span class="s">{"name": "render-1",</span>
+<span class="s"> "imageName": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04",</span>
+<span class="s"> "gpuTypeIds": ["NVIDIA GeForce RTX 4090", "NVIDIA GeForce RTX 5090", "NVIDIA L40S", "NVIDIA RTX A6000"],</span>
+<span class="s"> "gpuTypePriority": "custom", "gpuCount": 1, "cloudType": "COMMUNITY",</span>
+<span class="s"> "containerDiskInGb": 30, "volumeInGb": 0, "ports": ["22/tcp"],</span>
+<span class="s"> "env": {"PUBLIC_KEY": "$PUB", "NVIDIA_DRIVER_CAPABILITIES": "all"}}</span>
+<span class="s">EOF</span>
+</code></pre></div>
+<p><code>NVIDIA_DRIVER_CAPABILITIES=all</code> exposes the graphics driver, which headless Chrome needs for WebGL. <code>volumeInGb: 0</code> means nothing is kept, and nothing is billed, after the pod stops.</p>
+</li>
+<li>
+<p>Create the pod:</p>
+<div class="highlight"><pre><span></span><code>tools/pod/rp.sh<span class="w"> </span>POST<span class="w"> </span>/pods<span class="w"> </span>/tmp/pod.json
+</code></pre></div>
+<p>The response includes the pod <code>id</code>. If it says no instances are available, change <code>COMMUNITY</code> to <code>SECURE</code> and try again.</p>
+</li>
+<li>
+<p>Wait for the SSH address. Repeat this call every few seconds until <code>publicIp</code> and <code>portMappings["22"]</code> both have values:</p>
+<div class="highlight"><pre><span></span><code>tools/pod/rp.sh<span class="w"> </span>GET<span class="w"> </span>/pods/&lt;id&gt;
+</code></pre></div>
+</li>
+<li>
+<p>Save the SSH command in a variable for the next steps:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">POD</span><span class="o">=</span><span class="s2">"ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -i ~/.ssh/id_ed25519 -p &lt;port&gt; root@&lt;ip&gt;"</span>
+</code></pre></div>
+</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Several pods at once</p>
+<p><code>tools/pod/mkpods.sh &lt;prefix&gt; &lt;count&gt;</code> creates <code>count</code> pods, falls back from community to secure cloud per pod, waits for each SSH address, and writes one line per pod (<code>name id ip port gpu cost</code>) to <code>tools/pod/pods_new.txt</code>.</p>
+</div>
+<h2 id="step-2-copy-the-project">Step 2: Copy the project<a class="headerlink" href="#step-2-copy-the-project" title="Link to this section">#</a></h2>
+<p>Send the source as a tar stream over SSH. <code>node_modules</code>, <code>out</code>, and <code>.git</code> stay behind; the pod installs its own dependencies.</p>
+<div class="highlight"><pre><span></span><code>tar<span class="w"> </span>-cf<span class="w"> </span>-<span class="w"> </span>--exclude<span class="o">=</span>./node_modules<span class="w"> </span>--exclude<span class="o">=</span>./out<span class="w"> </span>--exclude<span class="o">=</span>./.git<span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./public/*'</span><span class="w"> </span>.<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">$POD</span><span class="w"> </span><span class="s1">'mkdir -p /workspace/studio &amp;&amp; tar -xf - --no-same-owner -C /workspace/studio'</span>
+</code></pre></div>
+<p>If the video reads files from <code>public/</code> (audio, images, timing data), drop <code>--exclude='./public/*'</code> or send that folder separately.</p>
+<h2 id="step-3-set-up-the-pod">Step 3: Set up the pod<a class="headerlink" href="#step-3-set-up-the-pod" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nv">$POD</span><span class="w"> </span><span class="s1">'bash /workspace/studio/tools/pod/setup_pod.sh'</span>
+</code></pre></div>
+<p>The script installs the system libraries Chrome needs, FFmpeg, fonts, Node.js 22, the project's npm packages, and Remotion's headless browser. It is safe to run again: each step checks what is already there. It ends with the GPU name and the total time.</p>
+<p><em>Measured:</em> 78 seconds from the create call to a pod ready to render (32 s boot, 46 s copy and setup).</p>
+<h2 id="step-4-render">Step 4: Render<a class="headerlink" href="#step-4-render" title="Link to this section">#</a></h2>
+<p>Render frames 0 to 1330 with 4 processes:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$POD</span><span class="w"> </span><span class="s1">'ENTRY=src/film/Film.tsx COMP=MyFilm NAME=myfilm bash /workspace/studio/tools/pod/render_parts.sh 0 1330 4'</span>
+</code></pre></div>
+<p>The script bundles the project once, starts 4 Remotion processes on equal frame ranges, waits for all of them, and joins the parts. The last line is a summary:</p>
+<div class="highlight"><pre><span></span><code>RESULT procs=4 conc=2 frames=1331 (file has 1331) bundle=…s render=…s concat=…s total=81.2s s/frame=0.061 fps=16.40 gpu_util_avg=…% max=…% gpu_mem_max=…MiB -&gt; out/myfilm_000000-001330.mp4
+</code></pre></div>
+<p>If the frame count in the file does not match the range, the script prints <code>ERROR: frame count mismatch</code> and exits with code 1.</p>
+<p>How many processes: about one per 3 vCPUs. On a 12 vCPU pod, 4 processes with <code>--concurrency=2</code> each was the fastest setting measured. More processes did not help.</p>
+<h2 id="step-5-download-the-video">Step 5: Download the video<a class="headerlink" href="#step-5-download-the-video" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>-P<span class="w"> </span>&lt;port&gt;<span class="w"> </span>-i<span class="w"> </span>~/.ssh/id_ed25519<span class="w"> </span>root@&lt;ip&gt;:/workspace/studio/out/myfilm_000000-001330.mp4<span class="w"> </span>./renders/
+</code></pre></div>
+<p><em>Measured:</em> a 58 MB film downloaded in 4 seconds.</p>
+<p>Parts are rendered with <code>--muted</code>. Add the soundtrack once, at the end, so there are no audio gaps at the joins:</p>
+<div class="highlight"><pre><span></span><code>ffmpeg<span class="w"> </span>-i<span class="w"> </span>myfilm_000000-001330.mp4<span class="w"> </span>-i<span class="w"> </span>mix.wav<span class="w"> </span>-c:v<span class="w"> </span>copy<span class="w"> </span>-c:a<span class="w"> </span>aac<span class="w"> </span>-b:a<span class="w"> </span>320k<span class="w"> </span>-shortest<span class="w"> </span>final.mp4
+</code></pre></div>
+<h2 id="step-6-stop-or-delete-the-pod">Step 6: Stop or delete the pod<a class="headerlink" href="#step-6-stop-or-delete-the-pod" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>tools/pod/rp.sh<span class="w"> </span>POST<span class="w"> </span>/pods/&lt;id&gt;/stop<span class="w">      </span><span class="c1"># repeat GET /pods/&lt;id&gt; until desiredStatus is EXITED</span>
+tools/pod/rp.sh<span class="w"> </span>DELETE<span class="w"> </span>/pods/&lt;id&gt;<span class="w">         </span><span class="c1"># a pod without a volume has nothing worth keeping</span>
+</code></pre></div>
+<p>Treat pods as disposable. In testing, two stopped pods refused to restart because their host had no free GPU, and a fresh pod takes only 78 seconds.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Link to this section">#</a></h2>
+<p>Same 1,331-frame film (1080 × 1920, 30 fps), all <em>measured</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+<th>Total time</th>
+<th>Frames per second</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workstation (RTX 5080)</td>
+<td>1 process, concurrency 8</td>
+<td>127 s</td>
+<td>10.5</td>
+</tr>
+<tr>
+<td>Workstation (RTX 5080)</td>
+<td>4 processes × concurrency 4</td>
+<td>90 s</td>
+<td>14.8</td>
+</tr>
+<tr>
+<td>Pod (RTX 4090, 12 vCPU)</td>
+<td>1 process, concurrency 8</td>
+<td>190.7 s</td>
+<td>7.0</td>
+</tr>
+<tr>
+<td>Pod (RTX 4090, 12 vCPU)</td>
+<td><strong>4 processes × concurrency 2</strong></td>
+<td><strong>81.2 s</strong></td>
+<td><strong>16.4</strong></td>
+</tr>
+<tr>
+<td>Pod (A40, 9 vCPU)</td>
+<td>3 processes × concurrency 2</td>
+<td>120.3 s</td>
+<td>11.1</td>
+</tr>
+</tbody>
+</table>
+<p>The render is limited by CPU, not GPU: the 4090 never averaged above 66% use. When you pick a pod type, compare vCPUs, not GPU models.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Link to this section">#</a></h2>
+<ul>
+<li><a href="cli-reference/">Command reference</a>: every script, argument, and environment variable.</li>
+<li><a href="troubleshooting/">Troubleshooting</a>: errors seen on real pods and how to fix them.</li>
+<li>To split one long render across several pods, see <a href="cli-reference/#split-a-render-across-pods">Split a render across pods</a>.</li>
+</ul>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

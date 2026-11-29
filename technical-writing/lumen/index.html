@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen developer docs · Guy Sphatt · Work samples</title>
+<meta name="description" content="Lumen is a local web app that runs AI coding agents as workers on one machine. You type a goal into a browser page. A planner model splits the goal into at most five tasks, and Lumen runs each task as">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../" aria-current=page>Technical writing</a><a href="../../case-studies/">Case studies</a><a href="../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Technical writing</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="./" aria-current="page">Lumen developer docs</a></li><li><a href="getting-started/">Getting started</a></li><li><a href="api-reference/">HTTP API reference</a></li><li><a href="events/">Event stream reference</a></li></ol></nav>
+<article>
+<h1 id="lumen-developer-docs">Lumen developer docs<a class="headerlink" href="#lumen-developer-docs" title="Link to this section">#</a></h1>
+<p>Lumen is a local web app that runs AI coding agents as workers on one machine. You type a goal into a browser page. A planner model splits the goal into at most five tasks, and Lumen runs each task as a Claude Code or Codex CLI process inside a project folder. A 3D "world" of islands shows each project and animates the work as it happens.</p>
+<div class="admonition info">
+<p class="admonition-title">How these pages were written</p>
+<p>I wrote these pages from Lumen's source code (<code>server.js</code>, <code>lib/</code>, <code>public/</code>, and <code>package.json</code>) as it stood on 2026-11-25. Lumen is my own app. Paths use placeholders such as <code>&lt;hub&gt;</code>, and no user data, chat content, or keys appear here.</p>
+</div>
+<h2 id="key-concepts">Key concepts<a class="headerlink" href="#key-concepts" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Island (room, district)</td>
+<td>A project area. Each island has a name, a purpose, a working folder under <code>&lt;hub&gt;/world/rooms/&lt;id&gt;/</code>, and optional links to real project folders. The world holds up to 12 islands.</td>
+</tr>
+<tr>
+<td>Goal</td>
+<td>One request typed by the user, for example "Draft a release checklist". A goal belongs to one island.</td>
+</tr>
+<tr>
+<td>Mastermind</td>
+<td>The planner. It reads the goal and returns a JSON plan of up to 5 tasks, grouped into steps.</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>One unit of work run by one worker. Tasks in the same step run in parallel; later steps see earlier results.</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>A CLI process: a Claude Code worker, a Codex worker, or an image worker (Codex with an image-generation skill).</td>
+</tr>
+<tr>
+<td>Approval card</td>
+<td>A pause that waits for the user: a plan check or a question a worker raised.</td>
+</tr>
+<tr>
+<td>Playbook</td>
+<td>A saved plan that runs again in one click, skipping the planning step.</td>
+</tr>
+<tr>
+<td>Routine</td>
+<td>A schedule that starts a goal or playbook every hour, day, weekday, or week.</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>One line in the append-only event log. The UI draws every animation from events.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mode-of-a-goal">Mode of a goal<a class="headerlink" href="#mode-of-a-goal" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto</code></td>
+<td>The Mastermind plans, then workers run the tasks. A plain question in <code>auto</code> mode switches to <code>ask</code>.</td>
+</tr>
+<tr>
+<td><code>ask</code></td>
+<td>A fast answer to a question, without a plan.</td>
+</tr>
+<tr>
+<td><code>claude</code></td>
+<td>One Claude Code worker.</td>
+</tr>
+<tr>
+<td><code>codex</code></td>
+<td>One Codex worker.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>One image worker.</td>
+</tr>
+<tr>
+<td><code>resume</code></td>
+<td>Continues an existing desktop chat. Set internally by <code>POST /api/history/continue</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="built-in-safety-limits">Built-in safety limits<a class="headerlink" href="#built-in-safety-limits" title="Link to this section">#</a></h2>
+<p>These limits are in code, not in prompts:</p>
+<ul>
+<li>Up to 3 goals at once, and only 1 working goal per island.</li>
+<li>At most 2 Claude processes, 2 Codex processes, and 1 image job at the same time.</li>
+<li>At most 5 tasks per goal and 15 minutes per task.</li>
+<li>A guard stops a worker that loops, passes a step limit, or passes a token or spending cap.</li>
+<li>Workers cannot start other workers. Every worker prompt forbids sending, posting, publishing, paying, or deleting.</li>
+<li>The HTTP server answers only on <code>127.0.0.1:4777</code> and checks the <code>Host</code> and <code>Origin</code> headers.</li>
+</ul>
+<h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this section">#</a></h2>
+<ul>
+<li><a href="getting-started/">Getting started</a>: install, start, and open Lumen.</li>
+<li><a href="api-reference/">HTTP API reference</a>: every route in <code>server.js</code>.</li>
+<li><a href="events/">Event stream reference</a>: the server-sent events the UI listens to.</li>
+</ul>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

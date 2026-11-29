@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command reference · Guy Sphatt · Work samples</title>
+<meta name="description" content="Every script in tools/pod/, what it runs on, and the options it reads. Defaults are the values in the scripts.">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../../">Home</a><a href="../../" aria-current=page>Technical writing</a><a href="../../../case-studies/">Case studies</a><a href="../../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">Home</a> / <a href="../../">Technical writing</a> / <a href="../">GPU rendering</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="../">Render a Remotion video on a cloud GPU pod</a></li><li><a href="./" aria-current="page">Command reference</a></li><li><a href="../troubleshooting/">Troubleshooting</a></li></ol></nav>
+<article>
+<h1 id="command-reference">Command reference<a class="headerlink" href="#command-reference" title="Link to this section">#</a></h1>
+<p>Every script in <code>tools/pod/</code>, what it runs on, and the options it reads. Defaults are the values in the scripts.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Runs on</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#rpsh"><code>rp.sh</code></a></td>
+<td>PC</td>
+<td>Calls the Runpod REST API with your key.</td>
+</tr>
+<tr>
+<td><a href="#mkpodssh"><code>mkpods.sh</code></a></td>
+<td>PC</td>
+<td>Creates several pods and records their SSH addresses.</td>
+</tr>
+<tr>
+<td><a href="#setup_podsh"><code>setup_pod.sh</code></a></td>
+<td>Pod</td>
+<td>Installs everything a render needs. Safe to re-run.</td>
+</tr>
+<tr>
+<td><a href="#render_partssh"><code>render_parts.sh</code></a></td>
+<td>Pod</td>
+<td>Renders a frame range with N processes and joins the parts.</td>
+</tr>
+<tr>
+<td><a href="#join_partssh"><code>join_parts.sh</code></a></td>
+<td>Pod or PC</td>
+<td>Joins video parts without re-encoding and checks the result.</td>
+</tr>
+<tr>
+<td><a href="#rrsh"><code>rr.sh</code></a></td>
+<td>PC</td>
+<td>Runs one <code>remotion still</code> or <code>remotion render</code> on a pod and copies the file back.</td>
+</tr>
+<tr>
+<td><a href="#benchsh"><code>bench.sh</code></a></td>
+<td>Pod</td>
+<td>Times one render and samples GPU use.</td>
+</tr>
+<tr>
+<td><code>pod.config.ts</code></td>
+<td>Pod</td>
+<td>Remotion config for pods, passed with <code>--config</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rpsh">rp.sh<a class="headerlink" href="#rpsh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>rp.sh METHOD PATH [BODY_FILE]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>METHOD</code></td>
+<td>HTTP method: <code>GET</code>, <code>POST</code>, or <code>DELETE</code>.</td>
+</tr>
+<tr>
+<td><code>PATH</code></td>
+<td>API path, for example <code>/pods</code> or <code>/pods/&lt;id&gt;/stop</code>.</td>
+</tr>
+<tr>
+<td><code>BODY_FILE</code></td>
+<td>Optional. A JSON file sent as the request body.</td>
+</tr>
+</tbody>
+</table>
+<p>The key comes from the Windows user environment variable <code>RUNPOD_API_KEY</code>. It is passed to <code>curl</code> through standard input, so it never appears in the process list or the output. The response body is printed, followed by a line <code>HTTP &lt;status&gt;</code>.</p>
+<div class="highlight"><pre><span></span><code>tools/pod/rp.sh<span class="w"> </span>GET<span class="w"> </span>/pods<span class="w">                  </span><span class="c1"># list pods</span>
+tools/pod/rp.sh<span class="w"> </span>POST<span class="w"> </span>/pods<span class="w"> </span>/tmp/pod.json<span class="w">   </span><span class="c1"># create a pod</span>
+tools/pod/rp.sh<span class="w"> </span>DELETE<span class="w"> </span>/pods/&lt;id&gt;<span class="w">          </span><span class="c1"># delete a pod</span>
+</code></pre></div>
+<h2 id="mkpodssh">mkpods.sh<a class="headerlink" href="#mkpodssh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>mkpods.sh &lt;name-prefix&gt; &lt;count&gt;
+</code></pre></div>
+<p>Creates <code>count</code> pods named <code>&lt;name-prefix&gt;-1</code>, <code>&lt;name-prefix&gt;-2</code>, and so on. For each pod it tries community cloud first, then secure cloud. It then polls each pod until it has a public IP and an SSH port (up to 40 tries, 6 seconds apart).</p>
+<p><strong>Output:</strong> <code>tools/pod/pods_new.txt</code>, one line per pod:</p>
+<div class="highlight"><pre><span></span><code>&lt;name&gt; &lt;id&gt; &lt;ip&gt; &lt;ssh-port&gt; &lt;gpu-type&gt; &lt;cost-per-hour&gt;
+</code></pre></div>
+<p><code>mkpods.sh</code> does not run the setup. Copy the project and run <code>setup_pod.sh</code> on each pod. To use the pods with <code>rr.sh</code>, copy the lines into <code>tools/pod/pods.txt</code>.</p>
+<h2 id="setup_podsh">setup_pod.sh<a class="headerlink" href="#setup_podsh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>bash /workspace/studio/tools/pod/setup_pod.sh
+</code></pre></div>
+<p>Expects the project in <code>/workspace/studio</code>. Each step checks its own state first, so a second run only redoes what is missing.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+<th>Lives on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System packages</td>
+<td>Chrome's libraries, Vulkan and EGL, FFmpeg, fontconfig. Skipped when all are present.</td>
+<td>Container disk (lost on restart)</td>
+</tr>
+<tr>
+<td>Fonts</td>
+<td>Installs every <code>.ttf</code> and <code>.otf</code> in <code>/workspace/fonts</code>. If no real Arial Black is installed, maps the family to Archivo Black.</td>
+<td>Container disk</td>
+</tr>
+<tr>
+<td>Node.js 22</td>
+<td>Downloads the latest 22.x to <code>/workspace/node</code> and writes <code>/workspace/env.sh</code>.</td>
+<td><code>/workspace</code></td>
+</tr>
+<tr>
+<td>npm packages</td>
+<td><code>npm ci</code>, falling back to <code>npm install</code>. Skipped while <code>package-lock.json</code> is unchanged.</td>
+<td><code>/workspace</code></td>
+</tr>
+<tr>
+<td>Browser</td>
+<td><code>npx remotion browser ensure</code></td>
+<td><code>/workspace</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NODE_VERSION</code></td>
+<td>latest 22.x</td>
+<td>Exact Node.js version, for example <code>v22.11.0</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="render_partssh">render_parts.sh<a class="headerlink" href="#render_partssh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>render_parts.sh &lt;first-frame&gt; &lt;last-frame&gt; &lt;processes&gt; [extra Remotion flags]
+</code></pre></div>
+<p>Bundles the project once, splits the frame range into equal parts, renders each part in its own Remotion process, then calls <code>join_parts.sh</code>. Extra flags go to every <code>remotion render</code> call.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ENTRY</code></td>
+<td>project default</td>
+<td>Remotion entry file, for example <code>src/film/Film.tsx</code>.</td>
+</tr>
+<tr>
+<td><code>COMP</code></td>
+<td>project default</td>
+<td>Composition ID.</td>
+</tr>
+<tr>
+<td><code>NAME</code></td>
+<td>value of <code>COMP</code></td>
+<td>Name used for the output file and the parts folder.</td>
+</tr>
+<tr>
+<td><code>CONC</code></td>
+<td><code>2</code></td>
+<td><code>--concurrency</code> for each process.</td>
+</tr>
+<tr>
+<td><code>GL</code></td>
+<td><code>vulkan</code></td>
+<td><code>--gl</code> renderer.</td>
+</tr>
+<tr>
+<td><code>CHROME_MODE</code></td>
+<td><code>chrome-for-testing</code></td>
+<td><code>--chrome-mode</code>.</td>
+</tr>
+<tr>
+<td><code>CRF</code></td>
+<td><code>14</code></td>
+<td>H.264 quality. Lower is better and larger.</td>
+</tr>
+<tr>
+<td><code>COLOR</code></td>
+<td><code>bt709</code></td>
+<td><code>--color-space</code>. Keep <code>bt709</code> if parts from different machines will be joined.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Output:</strong> <code>out/&lt;NAME&gt;_&lt;first&gt;-&lt;last&gt;.mp4</code>, frame numbers zero-padded to 6 digits. Parts and logs stay in <code>out/parts/&lt;NAME&gt;/</code>.</p>
+<p><strong>Exit codes:</strong> <code>0</code> success. <code>1</code> if the bundle fails, any part fails (the last lines of each part log are printed), or the joined file has the wrong frame count.</p>
+<h3 id="split-a-render-across-pods">Split a render across pods<a class="headerlink" href="#split-a-render-across-pods" title="Link to this section">#</a></h3>
+<p>Give each pod a contiguous range. For <code>F</code> frames on <code>N</code> pods, pod <code>i</code> (counting from 0) renders frames <code>F*i/N</code> to <code>F*(i+1)/N - 1</code>. Example: 9,900 frames on 3 pods.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$POD1</span><span class="w"> </span><span class="s1">'NAME=film bash /workspace/studio/tools/pod/render_parts.sh 0    3299 4'</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="nv">$POD2</span><span class="w"> </span><span class="s1">'NAME=film bash /workspace/studio/tools/pod/render_parts.sh 3300 6599 4'</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="nv">$POD3</span><span class="w"> </span><span class="s1">'NAME=film bash /workspace/studio/tools/pod/render_parts.sh 6600 9899 4'</span><span class="w"> </span><span class="p">&amp;</span>
+<span class="nb">wait</span>
+<span class="c1"># download the three files into one folder, then:</span>
+bash<span class="w"> </span>tools/pod/join_parts.sh<span class="w"> </span>film.mp4<span class="w"> </span>parts/film_*.mp4
+</code></pre></div>
+<p>Zero-padded names sort in frame order, so the glob is already in the right order.</p>
+<h2 id="join_partssh">join_parts.sh<a class="headerlink" href="#join_partssh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>join_parts.sh &lt;out.mp4&gt; &lt;part1.mp4&gt; [&lt;part2.mp4&gt; ...]
+</code></pre></div>
+<p>Joins parts that share codec, size, frame rate, and flags, with FFmpeg's concat demuxer and <code>-c copy</code>. Nothing is re-encoded, so there is no quality loss at the joins. Needs <code>ffmpeg</code> and <code>ffprobe</code> on <code>PATH</code>; works in Git Bash on Windows.</p>
+<p>Each part gets an exact <code>duration</code> line computed from its frame count. Without it, FFmpeg rounds each part's length to 1 ms, and a part whose length is not a whole number of milliseconds shifts the next part by a fraction of a frame.</p>
+<p><strong>Output line:</strong></p>
+<div class="highlight"><pre><span></span><code>joined 4 parts -&gt; film.mp4 : 1331 frames (expected 1331), distinct frame steps: 1 (1 = perfectly even)
+</code></pre></div>
+<p><strong>Exit codes:</strong> <code>0</code> success. <code>1</code> if a part cannot be read or the frame count does not match.</p>
+<h2 id="rrsh">rr.sh<a class="headerlink" href="#rrsh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>rr.sh still|render &lt;entry&gt; &lt;composition&gt; &lt;output-path&gt; [Remotion flags]
+</code></pre></div>
+<p>A drop-in for <code>npx remotion still</code> and <code>npx remotion render</code>: same arguments, but the work runs on a pod. Use it for previews and single renders while you edit.</p>
+<ol>
+<li>Picks a pod from <code>tools/pod/pods.txt</code>. The choice is a hash of the composition ID plus the current minute, which spreads parallel callers across pods.</li>
+<li>Sends <code>src/</code>, the pod config, and the timing data files the video reads, over SSH.</li>
+<li>Runs the Remotion command on the pod in a job folder of its own.</li>
+<li>Copies the output to <code>&lt;output-path&gt;</code> on your PC, then deletes the job folder.</li>
+</ol>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>tools/pod/rr.sh<span class="w"> </span>still<span class="w">  </span>src/film/Film.tsx<span class="w"> </span>MyFilm<span class="w"> </span>previews/f120.png<span class="w"> </span>--frame<span class="o">=</span><span class="m">120</span><span class="w"> </span>--scale<span class="o">=</span><span class="m">0</span>.5
+bash<span class="w"> </span>tools/pod/rr.sh<span class="w"> </span>render<span class="w"> </span>src/film/Film.tsx<span class="w"> </span>MyFilm<span class="w"> </span>previews/draft.mp4<span class="w"> </span>--crf<span class="o">=</span><span class="m">18</span><span class="w"> </span>--scale<span class="o">=</span><span class="m">0</span>.5<span class="w"> </span>--frames<span class="o">=</span><span class="m">0</span>-299
+</code></pre></div>
+<p>Your <code>--gl</code> and <code>--concurrency</code> flags are ignored: the pod always uses <code>--concurrency=2</code> and the renderer below.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RRGL</code></td>
+<td><code>--gl=vulkan --chrome-mode=chrome-for-testing</code></td>
+<td>Renderer flags used on the pod.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Exit code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The file was copied back. Prints <code>rr.sh: &lt;path&gt; (rendered on &lt;pod&gt;)</code>.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>pods.txt</code> is empty.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Copying the source to the pod failed.</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>The render failed or the file could not be copied back.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="benchsh">bench.sh<a class="headerlink" href="#benchsh" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>bench.sh &lt;label&gt; &lt;first-last&gt; &lt;Remotion flags&gt;
+</code></pre></div>
+<p>Times one plain render and samples <code>nvidia-smi</code> once a second. Always pass <code>--concurrency</code>; it cannot exceed the cores Remotion sees on the pod.</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>tools/pod/bench.sh<span class="w"> </span>vulkan-c4<span class="w"> </span><span class="m">0</span>-299<span class="w"> </span>--gl<span class="o">=</span>vulkan<span class="w"> </span>--chrome-mode<span class="o">=</span>chrome-for-testing<span class="w"> </span>--concurrency<span class="o">=</span><span class="m">4</span>
+</code></pre></div>
+<p><strong>Output line:</strong> <code>RESULT &lt;label&gt; rc=&lt;exit code&gt; frames=&lt;n&gt; wall=&lt;s&gt; s/frame=&lt;s&gt; fps=&lt;n&gt; gpu_util_avg=&lt;%&gt; gpu_util_max=&lt;%&gt; gpu_mem_start=&lt;MiB&gt; gpu_mem_max=&lt;MiB&gt;</code>. Files go to <code>out/bench/</code>.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

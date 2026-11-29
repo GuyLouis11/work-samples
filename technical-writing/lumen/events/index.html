@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event stream reference · Guy Sphatt · Work samples</title>
+<meta name="description" content="Every change in Lumen becomes an event. The server appends each event to world/events.jsonl and pushes it to every open page through GET /api/events. The 3D world and the panels draw only from events,">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../../">Home</a><a href="../../" aria-current=page>Technical writing</a><a href="../../../case-studies/">Case studies</a><a href="../../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">Home</a> / <a href="../../">Technical writing</a> / <a href="../">Lumen</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="../">Lumen developer docs</a></li><li><a href="../getting-started/">Getting started</a></li><li><a href="../api-reference/">HTTP API reference</a></li><li><a href="./" aria-current="page">Event stream reference</a></li></ol></nav>
+<article>
+<h1 id="event-stream-reference">Event stream reference<a class="headerlink" href="#event-stream-reference" title="Link to this section">#</a></h1>
+<p>Every change in Lumen becomes an event. The server appends each event to <code>world/events.jsonl</code> and pushes it to every open page through <a href="../api-reference/#get-apievents"><code>GET /api/events</code></a>. The 3D world and the panels draw only from events, so a reloaded page rebuilds its view from the replay.</p>
+<h2 id="event-shape">Event shape<a class="headerlink" href="#event-shape" title="Link to this section">#</a></h2>
+<p>Source: <code>emit()</code> in <code>server.js</code> (L362–369).</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1042</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mi">1764100000000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"task_start"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"goal"</span><span class="p">:</span><span class="w"> </span><span class="s2">"g&lt;id&gt;"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"task"</span><span class="p">:</span><span class="w"> </span><span class="s2">"g&lt;id&gt;-t1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"room"</span><span class="p">:</span><span class="w"> </span><span class="s2">"citadel"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"agent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Draft the checklist"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude-sonnet-5-5"</span><span class="p">,</span><span class="w"> </span><span class="nt">"effort"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"why"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Always present</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>number</td>
+<td>yes</td>
+<td>Sequence number. It continues across restarts from the last stored event.</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>number</td>
+<td>yes</td>
+<td>Server time in epoch milliseconds.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Event type, listed below.</td>
+</tr>
+<tr>
+<td><code>goal</code></td>
+<td>string</td>
+<td>no</td>
+<td>Goal ID.</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>string</td>
+<td>no</td>
+<td>Task ID.</td>
+</tr>
+<tr>
+<td><code>room</code></td>
+<td>string</td>
+<td>no</td>
+<td>Island ID.</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>claude</code>, <code>codex</code>, <code>image</code>, or <code>mastermind</code>.</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>no</td>
+<td>Human-readable text. Cut to 4,000 characters.</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>object</td>
+<td>no</td>
+<td>Type-specific payload.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="replay-and-live-only-events">Replay and live-only events<a class="headerlink" href="#replay-and-live-only-events" title="Link to this section">#</a></h2>
+<ul>
+<li>A new client first receives up to the last 200 stored events, then live events.</li>
+<li><code>answer_stream</code> events are <strong>live-only</strong>. They carry <code>live: true</code>, are never written to <code>events.jsonl</code>, and are never replayed. They stream a partial answer while a question runs.</li>
+</ul>
+<h2 id="event-types">Event types<a class="headerlink" href="#event-types" title="Link to this section">#</a></h2>
+<p>These are the type names passed to <code>emit()</code> and <code>emitLive()</code> in <code>server.js</code>.</p>
+<h3 id="goals-and-plans">Goals and plans<a class="headerlink" href="#goals-and-plans" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>When</th>
+<th>Notable fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goal_new</code></td>
+<td>A goal was created or resumed.</td>
+<td><code>data.mode</code>, <code>data.resume</code>, <code>data.routine</code>, <code>data.playbook</code>, <code>data.autoAsk</code>, <code>data.craft</code></td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>The Mastermind finished a plan.</td>
+<td><code>text</code> (summary), <code>data.tasks</code>, <code>data.mastermind</code>, <code>data.why</code></td>
+</tr>
+<tr>
+<td><code>handoff</code></td>
+<td>Planning moved to a different model.</td>
+<td><code>data.from</code>, <code>data.to</code></td>
+</tr>
+<tr>
+<td><code>goal_done</code></td>
+<td>The goal finished.</td>
+<td><code>text</code> is the final status (<code>done</code> or <code>partial</code>).</td>
+</tr>
+<tr>
+<td><code>goal_fail</code></td>
+<td>The goal failed.</td>
+<td><code>text</code> is the error.</td>
+</tr>
+<tr>
+<td><code>stopped</code></td>
+<td>The user stopped a goal, or dropped an interrupted one.</td>
+<td><code>text</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tasks-and-files">Tasks and files<a class="headerlink" href="#tasks-and-files" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>When</th>
+<th>Notable fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task_start</code></td>
+<td>A worker or the planner started.</td>
+<td><code>agent</code>, <code>text</code> (task title), <code>data.model</code>, <code>data.effort</code></td>
+</tr>
+<tr>
+<td><code>task_log</code></td>
+<td>A worker printed a line, or a guard stopped it.</td>
+<td><code>text</code></td>
+</tr>
+<tr>
+<td><code>task_added</code></td>
+<td>A review or follow-up task joined the goal.</td>
+<td><code>data.task</code></td>
+</tr>
+<tr>
+<td><code>file_new</code></td>
+<td>A file in the island folder was created or changed.</td>
+<td><code>text</code> is the relative path.</td>
+</tr>
+<tr>
+<td><code>task_done</code></td>
+<td>A task finished.</td>
+<td><code>text</code> is the result.</td>
+</tr>
+<tr>
+<td><code>task_fail</code></td>
+<td>A task failed.</td>
+<td><code>text</code> is the error.</td>
+</tr>
+<tr>
+<td><code>task_stopped</code></td>
+<td>A task was stopped.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>computer_on</code>, <code>computer_off</code></td>
+<td>A task with computer use started or ended.</td>
+<td><code>text</code> is the task title (<code>computer_on</code> only).</td>
+</tr>
+<tr>
+<td><code>answer_stream</code></td>
+<td>Live partial answer to a question. Not stored.</td>
+<td><code>text</code>, <code>final</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="approvals">Approvals<a class="headerlink" href="#approvals" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>When</th>
+<th>Notable fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>approval_new</code></td>
+<td>A goal waits on the user.</td>
+<td><code>text</code> (card title), <code>data</code> (the card, including its <code>id</code> and <code>kind</code>: <code>plan</code> or <code>question</code>)</td>
+</tr>
+<tr>
+<td><code>approval_done</code></td>
+<td>The card was answered.</td>
+<td><code>text</code> is the decision; <code>data</code> is the answer.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="world-schedules-and-settings">World, schedules, and settings<a class="headerlink" href="#world-schedules-and-settings" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>room_new</code></td>
+<td>An island was created. <code>text</code> is its name.</td>
+</tr>
+<tr>
+<td><code>playbooks</code></td>
+<td>A playbook was saved, installed, run, or removed.</td>
+</tr>
+<tr>
+<td><code>routine_run</code></td>
+<td>A routine started a goal. <code>data.id</code> is the routine.</td>
+</tr>
+<tr>
+<td><code>routine_skip</code></td>
+<td>A routine was skipped because a plan limit was at 90% or more.</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>Settings changed. <code>data</code> is the new settings object.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="usage-health-and-maintenance">Usage, health, and maintenance<a class="headerlink" href="#usage-health-and-maintenance" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usage</code></td>
+<td>Usage totals changed. <code>data</code> holds the summary and the goal's running total.</td>
+</tr>
+<tr>
+<td><code>limit_warn</code></td>
+<td>A plan limit passed 80%. <code>data.agent</code>, <code>data.pct</code></td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td>Chat-memory progress. <code>data</code> is the run state.</td>
+</tr>
+<tr>
+<td><code>qa</code></td>
+<td>A quality check finished or a card was dismissed. <code>data</code> is the goal's QA record.</td>
+</tr>
+<tr>
+<td><code>cleanup</code></td>
+<td>Cleanup scan or recycle progress. <code>data.running</code></td>
+</tr>
+<tr>
+<td><code>forge</code></td>
+<td>Forge stopped a pod (job ended or deadline passed).</td>
+</tr>
+<tr>
+<td><code>forge_state</code></td>
+<td>Pod counts and spend changed. <code>data.running</code>, <code>data.spendPerHr</code>, <code>data.alerts</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="listen-from-a-script">Listen from a script<a class="headerlink" href="#listen-from-a-script" title="Link to this section">#</a></h2>
+<p>The stream is plain SSE, so any client works. This Node.js 24 example prints each event type:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">'http://127.0.0.1:4777/api/events'</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">reader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">pipeThrough</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">TextDecoderStream</span><span class="p">()).</span><span class="nx">getReader</span><span class="p">();</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">reader</span><span class="p">.</span><span class="nx">read</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="k">break</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">buf</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">value</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="p">;</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">((</span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">buf</span><span class="p">.</span><span class="nx">indexOf</span><span class="p">(</span><span class="s1">'\n\n'</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">buf</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">);</span><span class="w"> </span><span class="nx">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">buf</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">2</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">msg</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">'data: '</span><span class="p">))</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">msg</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">6</span><span class="p">)).</span><span class="nx">type</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The default <code>fetch</code> in Node.js sends <code>Host: 127.0.0.1:4777</code>, which passes the host check. <code>GET</code> routes do not need an <code>Origin</code> header.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

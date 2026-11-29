@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Guy Sphatt · Work samples</title>
+<meta name="description" content="Problems I hit while building and running the pod toolkit, with the cause and the fix for each. Use the symptom headings to find yours.">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../../">Home</a><a href="../../" aria-current=page>Technical writing</a><a href="../../../case-studies/">Case studies</a><a href="../../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">Home</a> / <a href="../../">Technical writing</a> / <a href="../">GPU rendering</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="../">Render a Remotion video on a cloud GPU pod</a></li><li><a href="../cli-reference/">Command reference</a></li><li><a href="./" aria-current="page">Troubleshooting</a></li></ol></nav>
+<article>
+<h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this section">#</a></h1>
+<p>Problems I hit while building and running the pod toolkit, with the cause and the fix for each. Use the symptom headings to find yours.</p>
+<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Link to this section">#</a></h2>
+<h3 id="npm-ci-fails-with-missing-emnapicore-from-lock-file"><code>npm ci</code> fails with "Missing: @emnapi/core from lock file"<a class="headerlink" href="#npm-ci-fails-with-missing-emnapicore-from-lock-file" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> the lock file was written by npm on Windows. It leaves out optional packages that only Linux needs.</p>
+<p><strong>Fix:</strong> none needed if you use <code>setup_pod.sh</code>. It falls back to <code>npm install</code>, which adds only the missing packages and keeps every locked version. If you install by hand, run <code>npm install --no-audit --no-fund</code> after the failed <code>npm ci</code>.</p>
+<h3 id="every-remotion-command-stops-with-maximum-for-concurrency-is-7">Every Remotion command stops with "Maximum for --concurrency is 7"<a class="headerlink" href="#every-remotion-command-stops-with-maximum-for-concurrency-is-7" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> the project's <code>remotion.config.ts</code> sets concurrency to 8. On a pod whose CPU quota gives Remotion fewer cores, every command refuses to start, even <code>bundle</code>.</p>
+<p><strong>Fix:</strong> pass <code>--config=tools/pod/pod.config.ts</code> (it sets no concurrency) and give <code>--concurrency</code> on the command line. The toolkit scripts already do both.</p>
+<div class="admonition warning">
+<p class="admonition-title">Don't size concurrency with <code>nproc</code></p>
+<p>On a pod, <code>nproc</code> reports the host's cores (96 in testing), not your pod's quota. Use the vCPU count from the pod's details instead.</p>
+</div>
+<h3 id="packages-or-fonts-are-gone-after-a-stop-and-start">Packages or fonts are gone after a stop and start<a class="headerlink" href="#packages-or-fonts-are-gone-after-a-stop-and-start" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> only <code>/workspace</code> survives a restart, and only when the pod has a volume. System packages and fonts live on the container disk, which is wiped.</p>
+<p><strong>Fix:</strong> run <code>setup_pod.sh</code> again. Node.js, <code>node_modules</code>, and the browser are on <code>/workspace</code>, so the re-run takes 20 to 40 seconds.</p>
+<h3 id="a-stopped-pod-will-not-start-not-enough-free-gpus-on-the-host-machine">A stopped pod will not start: "not enough free GPUs on the host machine"<a class="headerlink" href="#a-stopped-pod-will-not-start-not-enough-free-gpus-on-the-host-machine" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> a stopped pod keeps its place on one physical host. If that host's GPUs are rented by someone else, the pod cannot start. In testing this happened 2 minutes after a stop.</p>
+<p><strong>Fix:</strong> delete it and create a new pod. Setup takes about 78 seconds, so a fresh pod is the dependable route. Keep anything you need on your PC, not on the pod.</p>
+<h2 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Link to this section">#</a></h2>
+<h3 id="webgl-context-could-not-be-created">"WebGL context could not be created"<a class="headerlink" href="#webgl-context-could-not-be-created" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> the renderer cannot reach the GPU. In testing, <code>--gl=egl</code> and <code>--gl=angle</code> both failed this way on a pod.</p>
+<p><strong>Fix:</strong> use <code>--gl=vulkan --chrome-mode=chrome-for-testing</code> (the toolkit default) or <code>--gl=angle-egl</code>. Also check that the pod was created with <code>NVIDIA_DRIVER_CAPABILITIES=all</code>.</p>
+<h3 id="pale-rectangles-appear-behind-cut-out-sprites-from-the-second-frame-on">Pale rectangles appear behind cut-out sprites, from the second frame on<a class="headerlink" href="#pale-rectangles-appear-behind-cut-out-sprites-from-the-second-frame-on" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> with <code>--gl=angle-egl</code>, sprites drawn with <code>alphaTest</code> write their full rectangle into the depth buffer, and depth of field shows the edges. The first frame is correct, so a single still looks fine. Only clips show it.</p>
+<p><strong>Fix:</strong> render with <code>--gl=vulkan --chrome-mode=chrome-for-testing</code>. Set <code>GL</code> and <code>CHROME_MODE</code> for <code>render_parts.sh</code>, or <code>RRGL</code> for <code>rr.sh</code>, only if you know your scene has no such sprites.</p>
+<h3 id="npx-remotion-gpu-says-webgl-disabled-but-the-render-is-fast"><code>npx remotion gpu</code> says "WebGL: Disabled", but the render is fast<a class="headerlink" href="#npx-remotion-gpu-says-webgl-disabled-but-the-render-is-fast" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> the report and the render use the GPU differently. With the default headless browser, <code>npx remotion gpu</code> cannot run on Linux at all, and with <code>--gl=vulkan</code> it reports "Disabled" even though the render uses the GPU.</p>
+<p><strong>Fix:</strong> trust <code>nvidia-smi</code>. During a GPU render, it shows several GB of video memory in use. A software render shows 0 MiB and was 23 times slower in testing.</p>
+<h3 id="raising-concurrency-does-not-make-the-render-faster">Raising <code>--concurrency</code> does not make the render faster<a class="headerlink" href="#raising-concurrency-does-not-make-the-render-faster" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> one Remotion process drives one Chrome, and Chrome's GPU work runs on one thread. Concurrency 4, 8, 12, and 16 all gave the same speed. At 96, video memory filled up and the render failed.</p>
+<p><strong>Fix:</strong> run more processes instead. <code>render_parts.sh 0 &lt;last&gt; 4</code> with <code>CONC=2</code> was the fastest setting on a 12 vCPU pod. Plan for about one process per 3 vCPUs.</p>
+<h3 id="captions-look-heavier-or-sit-a-few-pixels-higher-than-on-the-pc">Captions look heavier or sit a few pixels higher than on the PC<a class="headerlink" href="#captions-look-heavier-or-sit-a-few-pixels-higher-than-on-the-pc" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> Linux has no Arial Black. The setup maps it to Archivo Black, which has the same widths but different letter shapes. Measured: same width and position within about 5 px, letters 5 to 10 px higher.</p>
+<p><strong>Fix:</strong> for identical captions, put a licensed <code>ariblk.ttf</code> in <code>/workspace/fonts/</code> and run <code>setup_pod.sh</code>. A real Arial Black always wins over the substitute.</p>
+<div class="admonition note">
+<p class="admonition-title">Why the setup replaces the family name</p>
+<p>A fontconfig <code>&lt;alias&gt;</code> rule is not enough. Chrome ignores fallbacks that are not metric-compatible and drops to the next CSS family, so the setup assigns the family name outright.</p>
+</div>
+<h2 id="joining-parts">Joining parts<a class="headerlink" href="#joining-parts" title="Link to this section">#</a></h2>
+<h3 id="colors-jump-at-the-join-between-a-pod-part-and-a-pc-part">Colors jump at the join between a pod part and a PC part<a class="headerlink" href="#colors-jump-at-the-join-between-a-pod-part-and-a-pc-part" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> Remotion feeds FFmpeg raw frames on Linux and JPEG frames on Windows. With the default color space, Linux parts are tagged limited-range <code>yuv420p</code> and Windows parts full-range <code>yuvj420p</code>. <code>-c copy</code> keeps both tags, so the picture shifts at the join.</p>
+<p><strong>Fix:</strong> render every part with <code>--color-space=bt709</code>. <code>render_parts.sh</code> does this by default.</p>
+<h3 id="one-join-is-off-by-a-fraction-of-a-frame">One join is off by a fraction of a frame<a class="headerlink" href="#one-join-is-off-by-a-fraction-of-a-frame" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> FFmpeg's concat demuxer uses each container's duration, rounded to 1 ms. Measured: one step of 3,030 ticks instead of 3,000 at the 90 kHz timebase.</p>
+<p><strong>Fix:</strong> use <code>join_parts.sh</code>. It writes an exact duration for each part and reports <code>distinct frame steps: 1</code> when timing is even across the whole file.</p>
+<h3 id="audio-clicks-or-gaps-at-the-joins">Audio clicks or gaps at the joins<a class="headerlink" href="#audio-clicks-or-gaps-at-the-joins" title="Link to this section">#</a></h3>
+<p><strong>Cause:</strong> AAC audio cannot be joined without gaps.</p>
+<p><strong>Fix:</strong> render parts with <code>--muted</code> (the script default) and add the full soundtrack once, after the join:</p>
+<div class="highlight"><pre><span></span><code>ffmpeg<span class="w"> </span>-i<span class="w"> </span>video.mp4<span class="w"> </span>-i<span class="w"> </span>mix.wav<span class="w"> </span>-c:v<span class="w"> </span>copy<span class="w"> </span>-c:a<span class="w"> </span>aac<span class="w"> </span>-b:a<span class="w"> </span>320k<span class="w"> </span>-shortest<span class="w"> </span>final.mp4
+</code></pre></div>
+<h2 id="still-stuck">Still stuck?<a class="headerlink" href="#still-stuck" title="Link to this section">#</a></h2>
+<ol>
+<li>Read the part logs in <code>out/parts/&lt;NAME&gt;/</code>. <code>render_parts.sh</code> prints their last lines when a part fails.</li>
+<li>Time a short range on the same pod with <code>bench.sh</code> and watch <code>gpu_util_avg</code>. A value of 0% means a software render.</li>
+<li>Compare one frame from the pod and the PC with <code>remotion still</code> at the same frame number.</li>
+</ol>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

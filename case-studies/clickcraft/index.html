@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickCraft: an AI phone-answering service a busy owner can understand in one minute · Guy Sphatt · Work samples</title>
+<meta name="description" content="!ClickCraft home page: the headline &quot;Good calls. Even when you&#x27;re busy.&quot; above a voice picker with a play button">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../technical-writing/">Technical writing</a><a href="../" aria-current=page>Case studies</a><a href="../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Case studies</a></nav>
+
+<article>
+<h1 id="clickcraft-an-ai-phone-answering-service-a-busy-owner-can-understand-in-one-minute">ClickCraft: an AI phone-answering service a busy owner can understand in one minute<a class="headerlink" href="#clickcraft-an-ai-phone-answering-service-a-busy-owner-can-understand-in-one-minute" title="Link to this section">#</a></h1>
+<p class="lede">A website and an operator console for a service that answers calls for small local businesses, built so that a visitor can hear the product in one click and nothing can go live by accident.</p>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>My role</strong></td>
+<td>Founder and product owner. I set the product rules, chose the direction, and reviewed every version. Design and build were done with AI coding agents working from my briefs.</td>
+</tr>
+<tr>
+<td><strong>Timeline</strong></td>
+<td>October 2026</td>
+</tr>
+<tr>
+<td><strong>Platform</strong></td>
+<td>Marketing site on Cloudflare Workers with a Supabase sign-up form. Operator console served locally by FastAPI.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Pilot. The site is live at <a href="https://clickcraft.ink">clickcraft.ink</a>. Answering for client businesses is not switched on yet.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="ClickCraft home page: the headline &quot;Good calls. Even when you're busy.&quot; above a voice picker with a play button" src="../../assets/img/clickcraft-hero.jpg" /></p>
+<h2 id="the-problem">The problem<a class="headerlink" href="#the-problem" title="Link to this section">#</a></h2>
+<p>Plumbers, HVAC techs, and cleaners miss calls while their hands are busy, and a missed call is often a lost job. AI answering services exist, but their sites lead with features and jargon. An owner who reads the page between jobs, usually on a phone, has to work out on their own what a call would sound like and what happens to it.</p>
+<p>There was a second, internal problem. The service runs with one operator. That person needs to set up each business without editing code, and must never switch on answering for a business before it has been tested.</p>
+<h2 id="users">Users<a class="headerlink" href="#users" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Context</th>
+<th>What they need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business owner</td>
+<td>On a phone, between jobs, skeptical of "AI"</td>
+<td>Hear the voice, see what happens to a call, and ask for a call plan in under a minute.</td>
+</tr>
+<tr>
+<td>Operator (me)</td>
+<td>At a desk, setting up and reviewing</td>
+<td>Plain forms, visible save state, and an honest list of what is still missing before launch.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="constraints">Constraints<a class="headerlink" href="#constraints" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Honest samples.</strong> Voice previews are scripted text-to-speech. The page says so, and nothing plays until the visitor presses play.</li>
+<li><strong>Off by default.</strong> Answering stays off for a business until every launch check is recorded.</li>
+<li><strong>No secrets on screen.</strong> The console never shows keys or tokens.</li>
+<li><strong>Free tiers.</strong> Hosting, database, and forms run on free plans.</li>
+</ul>
+<h2 id="process">Process<a class="headerlink" href="#process" title="Link to this section">#</a></h2>
+<ol>
+<li><strong>Research.</strong> I compared eleven answering services from their own pricing and product pages: how each one bills, and what setup and usage include. This set the plan structure and the questions the page had to answer.</li>
+<li><strong>Page structure.</strong> Hear it, see the flow, pick a plan, ask for a call plan. Each section answers one question an owner has.</li>
+<li><strong>Flows.</strong> The call flow on the page is three steps and an end state. The sign-up flow is one form. The operator flow is set up, check, launch.</li>
+<li><strong>UI and checks.</strong> Each version was reviewed in desktop and phone screenshots. The sign-up form was tested end to end with test requests: an invalid request returns 400, a request from another site returns 403, a valid one returns 201, and a retry returns the same reference instead of a duplicate.</li>
+</ol>
+<h2 id="key-decisions">Key decisions<a class="headerlink" href="#key-decisions" title="Link to this section">#</a></h2>
+<h3 id="1-lead-with-sound">1. Lead with sound<a class="headerlink" href="#1-lead-with-sound" title="Link to this section">#</a></h3>
+<p>The voice picker sits directly under the headline: two voices, each described in three words ("Warm. Clear. Conversational."), and one large play button. Hearing the product is the fastest way to decide whether it sounds like your business.</p>
+<h3 id="2-show-the-outcome-not-the-technology">2. Show the outcome, not the technology<a class="headerlink" href="#2-show-the-outcome-not-the-technology" title="Link to this section">#</a></h3>
+<p>Under the player, a three-step strip goes from "A customer calls" to "The details reach you". It ends on a sample of the message the owner gets ("Kitchen sink · weekday visit · Customer requested a callback"). The strip is labeled as a scripted preview and an illustrative workflow.</p>
+<div class="compare">
+<figure><img src="../../assets/img/clickcraft-flow.jpg" alt="Desktop: voice picker, play button, and a three-step call flow ending in a sample message card" loading="lazy"><figcaption>Desktop: the call flow ends on the message the owner receives.</figcaption></figure>
+<figure class="phone"><img src="../../assets/img/clickcraft-mobile.jpg" alt="Phone: the same voice picker and call flow stacked in one column" loading="lazy"><figcaption>Phone: voices side by side, the flow stacked, the play button within thumb reach.</figcaption></figure>
+</div>
+
+<h3 id="3-a-settings-page-not-a-dashboard">3. A settings page, not a dashboard<a class="headerlink" href="#3-a-settings-page-not-a-dashboard" title="Link to this section">#</a></h3>
+<p>The operator console uses a plain preferences pattern: labeled fields, a visible save state, and no charts or invented metrics. Each section opens with an honest "Still needed" line, so the operator sees what is missing before reading any field.</p>
+<p><img alt="Operator console: the Offer and audience form with a &quot;Still needed&quot; line and a &quot;Saved&quot; confirmation next to the save button" src="../../assets/img/clickcraft-controls.jpg" /></p>
+<h3 id="4-launch-is-a-checklist-and-the-default-is-off">4. Launch is a checklist, and the default is off<a class="headerlink" href="#4-launch-is-a-checklist-and-the-default-is-off" title="Link to this section">#</a></h3>
+<p>Each client workspace shows how many launch checks remain and says outright that the service is off. Answering can't be switched on until voice quality, the transcript test, business facts, the fallback, the calendar test, and the usage limit have each been recorded.</p>
+<figure class="narrow"><img src="../../assets/img/clickcraft-launch-checks.jpg" alt="Client workspace: 10 launch checks remaining, service is off, followed by the list of checks" loading="lazy"><figcaption>A demo workspace: "10 launch checks remaining. Service is off."</figcaption></figure>
+
+<h2 id="outcome">Outcome<a class="headerlink" href="#outcome" title="Link to this section">#</a></h2>
+<ul>
+<li>The site is live with voice previews, plans, an FAQ, and a working sign-up form. Duplicate requests are caught.</li>
+<li>The console covers setup, appointment rules, usage limits, and launch checks, backed by 40 automated tests that run offline.</li>
+<li>No client business has the service switched on yet, so there are no conversion or call numbers to report.</li>
+</ul>
+<h2 id="what-id-do-next">What I'd do next<a class="headerlink" href="#what-id-do-next" title="Link to this section">#</a></h2>
+<ol>
+<li><strong>Five owner interviews.</strong> Watch owners use the page on their own phones, and time how long it takes them to say what the service does.</li>
+<li><strong>Measure the funnel.</strong> Track play-button presses, scroll depth to the plans, and form starts against form submissions.</li>
+<li><strong>One live pilot.</strong> Switch on one business with every check recorded, then review a week of real calls with the owner and adjust the message format they receive.</li>
+</ol>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

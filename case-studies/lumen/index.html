@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen: one calm screen for a team of AI agents · Guy Sphatt · Work samples</title>
+<meta name="description" content="!Lumen home view: a 3D map of project islands, an Activity rail on the left, and the typing box at the bottom">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../technical-writing/">Technical writing</a><a href="../" aria-current=page>Case studies</a><a href="../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Case studies</a></nav>
+
+<article>
+<h1 id="lumen-one-calm-screen-for-a-team-of-ai-agents">Lumen: one calm screen for a team of AI agents<a class="headerlink" href="#lumen-one-calm-screen-for-a-team-of-ai-agents" title="Link to this section">#</a></h1>
+<p class="lede">A local workspace where two AI coding assistants take on jobs across many projects, and the owner only steps in when a decision is needed.</p>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>My role</strong></td>
+<td>Solo: product owner, designer, and builder. I wrote the briefs, made the UX calls, tested every version, and built it with AI coding agents (Claude Code and Codex), the same tools the product runs.</td>
+</tr>
+<tr>
+<td><strong>Timeline</strong></td>
+<td>18 to 23 November 2026, about 20 versions</td>
+</tr>
+<tr>
+<td><strong>Platform</strong></td>
+<td>Desktop web app on <code>127.0.0.1</code>, Node.js server, Three.js world view</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Working app, in use on my own machine</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Lumen home view: a 3D map of project islands, an Activity rail on the left, and the typing box at the bottom" src="../../assets/img/lumen-world-v19.jpg" /></p>
+<h2 id="the-problem">The problem<a class="headerlink" href="#the-problem" title="Link to this section">#</a></h2>
+<p>I run several kinds of work at once: video production, an online shop, coding projects, and research. AI coding assistants can do much of it, but each one lives in its own terminal window. With two assistants and a dozen projects there was no overview, no single place to approve a risky step, and no memory shared between them.</p>
+<p>The goal: one screen that answers three questions at a glance.</p>
+<ol>
+<li><strong>Does anything need me?</strong> What exactly, and what happens when I press each button?</li>
+<li><strong>What is happening right now?</strong></li>
+<li><strong>Where do I type, and who will do the work?</strong></li>
+</ol>
+<h2 id="users">Users<a class="headerlink" href="#users" title="Link to this section">#</a></h2>
+<p>One primary user: the owner, who delegates the work and reviews results but does not want to read logs or learn model names. Every round of feedback came from using the app for real jobs, then writing down where it stopped making sense.</p>
+<h2 id="constraints">Constraints<a class="headerlink" href="#constraints" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Local and private.</strong> The server answers only on the local machine. It uses the assistants' own signed-in command-line tools, never private back ends or pasted keys.</li>
+<li><strong>Safety in code, not in prompts.</strong> Workers may not send, post, pay, or delete. Plans, browser use, and paid cloud GPUs each wait for the owner's click.</li>
+<li><strong>Plan limits.</strong> Both assistants run on subscription plans with usage limits, so the app caps parallel work (3 jobs at once, 2 workers per assistant) and shows how much of each plan is used.</li>
+<li><strong>Nothing removed.</strong> When the screen got busy, features had to move or fold, not disappear. Everything stays within two clicks.</li>
+</ul>
+<h2 id="process">Process<a class="headerlink" href="#process" title="Link to this section">#</a></h2>
+<p>I did not sketch on paper. I sketched in working code and kept written briefs as the spec, because a running prototype with real jobs exposed problems faster than static frames.</p>
+<figure>
+<svg viewBox="0 0 760 150" role="img" aria-labelledby="flowTitle" class="diagram">
+<title id="flowTitle">Job flow: the owner types a job, the Mastermind plans it, the owner checks the plan, workers run it, a second check reviews it, and the result is ready</title>
+<g class="d-node"><rect x="4" y="40" width="108" height="56" rx="10"/><text x="58" y="64">Owner types</text><text x="58" y="82">a job</text></g>
+<g class="d-node"><rect x="132" y="40" width="108" height="56" rx="10"/><text x="186" y="64">Mastermind</text><text x="186" y="82">plans ≤ 5 tasks</text></g>
+<g class="d-node d-accent"><rect x="260" y="40" width="108" height="56" rx="10"/><text x="314" y="64">Owner checks</text><text x="314" y="82">the plan</text></g>
+<g class="d-node"><rect x="388" y="40" width="108" height="56" rx="10"/><text x="442" y="64">Workers run</text><text x="442" y="82">in parallel</text></g>
+<g class="d-node"><rect x="516" y="40" width="108" height="56" rx="10"/><text x="570" y="64">Second check</text><text x="570" y="82">by other AI</text></g>
+<g class="d-node d-done"><rect x="644" y="40" width="112" height="56" rx="10"/><text x="700" y="64">Result ready</text><text x="700" y="82">to review</text></g>
+<g class="d-line"><path d="M112 68h20M240 68h20M368 68h20M496 68h20M624 68h20"/></g>
+<text x="314" y="124" class="d-small">optional: "Check the plan with me first"</text>
+<text x="186" y="24" class="d-small">a plain question skips planning and gets a fast answer</text>
+</svg>
+<figcaption>The job flow. Amber marks the one step that waits for the owner.</figcaption>
+</figure>
+
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>What I saw while using it</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First build</td>
+<td>The flat map felt "too basic" to want to open every day.</td>
+<td>A 3D world of islands, one per project, with characters that walk to work when a real job starts.</td>
+</tr>
+<tr>
+<td>Clarity 1</td>
+<td>The camera moved on its own and I lost my place.</td>
+<td>The camera never moves unless I move it. A left rail lists Needs you and Working now.</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>At 1280 px the project bar covered the menus.</td>
+<td>The project bar always sits on its own row. Short windows get compact rules.</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>I couldn't tell whether everything was actually running.</td>
+<td>A status pill opens "Is everything working?", built only from real checks.</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>A simple question took 19 to 134 seconds, because it went through full planning.</td>
+<td>Questions are detected and answered directly. Measured: first words in 1.5 s, full answer in 4 to 5 s.</td>
+</tr>
+<tr>
+<td>Room</td>
+<td>The chat panel felt cramped.</td>
+<td>A wider panel that resizes, docks, or pops out, and remembers its size.</td>
+</tr>
+<tr>
+<td>Clear words</td>
+<td>"I just don't understand a lot of what it's asking me."</td>
+<td>The rework below.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-decisions">Key decisions<a class="headerlink" href="#key-decisions" title="Link to this section">#</a></h2>
+<p>The last round was the biggest. Earlier rounds had made the screen tidier, but the wording still did not answer the three questions. I wrote one brief with principles, a word map, and a card template, then applied it to every screen.</p>
+<h3 id="1-fixed-zones-one-focus-each">1. Fixed zones, one focus each<a class="headerlink" href="#1-fixed-zones-one-focus-each" title="Link to this section">#</a></h3>
+<p>Top bar for status and menus, left rail for activity, the world in the center, the typing box at the bottom, project details on the right. Nothing floats over the world unless it is needed now.</p>
+<h3 id="2-every-card-that-asks-something-follows-one-template">2. Every card that asks something follows one template<a class="headerlink" href="#2-every-card-that-asks-something-follows-one-template" title="Link to this section">#</a></h3>
+<ul>
+<li><strong>The title is a question:</strong> "Approve this plan?", "Claude has a question", "Use your Chrome?"</li>
+<li><strong>One line of context:</strong> which job, which project.</li>
+<li><strong>Buttons named by outcome</strong>, recommended one first: "Yes, start it", "Fix these for me", "Skip this step".</li>
+<li><strong>One line under the buttons</strong> says what happens next.</li>
+<li><strong>Details fold away.</strong></li>
+</ul>
+<h3 id="3-plain-names-first">3. Plain names first<a class="headerlink" href="#3-plain-names-first" title="Link to this section">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waiting for you</td>
+<td><strong>Needs you (5)</strong></td>
+</tr>
+<tr>
+<td>1 thing to check</td>
+<td><strong>2 results to review</strong></td>
+</tr>
+<tr>
+<td>Playbooks</td>
+<td><strong>Ready-made jobs</strong></td>
+</tr>
+<tr>
+<td>Routines</td>
+<td><strong>Scheduled jobs</strong></td>
+</tr>
+<tr>
+<td>Pods, Runpod Forge</td>
+<td><strong>Cloud GPUs</strong></td>
+</tr>
+<tr>
+<td>Cross-check</td>
+<td><strong>Second check by the other AI</strong></td>
+</tr>
+<tr>
+<td>Show me the plan first</td>
+<td><strong>Check the plan with me first</strong></td>
+</tr>
+<tr>
+<td>Tokens, effort levels</td>
+<td>Folded into "How it was done". The main view shows cost only.</td>
+</tr>
+</tbody>
+</table>
+<p>The playful island names stayed, as secondary labels: <strong>Jobs</strong> · Guild Hall.</p>
+<h3 id="4-one-color-per-meaning">4. One color per meaning<a class="headerlink" href="#4-one-color-per-meaning" title="Link to this section">#</a></h3>
+<p>Amber means needs you, mint means done or OK, red means a problem, lavender means working. "Needs you" appears in the top bar only when the count is above zero.</p>
+<div class="compare">
+<figure><img src="../../assets/img/lumen-before-v17.jpg" alt="Before: a project panel titled YouTube Observatory, a Right now rail, and a status line reading 1 thing to check" loading="lazy"><figcaption><strong>Before.</strong> Fancy names lead, the rail mixes team settings with activity, and tokens sit in the main view.</figcaption></figure>
+<figure><img src="../../assets/img/lumen-after-v19.jpg" alt="After: an amber Needs you button with a count, an Activity rail with Needs you and Working now cards, and a plan with a second check" loading="lazy"><figcaption><strong>After.</strong> "Needs you (5)" leads, cards ask questions, each step shows who did it, and the result carries a "checked" chip.</figcaption></figure>
+</div>
+<p class="note-small">Screenshots from test runs. Personal job titles are blurred.</p>
+
+<h2 id="outcome">Outcome<a class="headerlink" href="#outcome" title="Link to this section">#</a></h2>
+<ul>
+<li>Lumen is where I hand out work across my projects. Each approval card now says what it wants and what each button does, with the details folded.</li>
+<li>Plain questions answer in seconds instead of minutes (measured: first words in 1.5 s).</li>
+<li>Every feature from before the rework is still there, and each is within two clicks.</li>
+<li>Work done by one assistant can get a second check from the other before I review it, and the outcome chip says whether it passed.</li>
+</ul>
+<p>These results are from one user. Nobody else has tested Lumen yet.</p>
+<h2 id="what-id-do-next">What I'd do next<a class="headerlink" href="#what-id-do-next" title="Link to this section">#</a></h2>
+<ol>
+<li><strong>Test with people who aren't me.</strong> Five short sessions with people who run AI tools for their work, watching the first job from an empty screen.</li>
+<li><strong>Measure the cards.</strong> Log the time from a card appearing to a decision, and how often "Details" gets opened. If people open it often, the summary line is missing something.</li>
+<li><strong>An accessibility pass.</strong> Keyboard paths through the world view, and contrast checks of text over the 3D background.</li>
+<li><strong>A narrow layout.</strong> The app is desktop-only today. A phone view for approving cards away from the desk is the most-wanted missing piece.</li>
+</ol>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

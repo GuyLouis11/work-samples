@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Guy Sphatt · Work samples</title>
+<meta name="description" content="This guide shows how to install and start Lumen from its source folder. The steps come from package.json, the top of server.js, and the HTTP listener code.">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../../">Home</a><a href="../../" aria-current=page>Technical writing</a><a href="../../../case-studies/">Case studies</a><a href="../../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">Home</a> / <a href="../../">Technical writing</a> / <a href="../">Lumen</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="../">Lumen developer docs</a></li><li><a href="./" aria-current="page">Getting started</a></li><li><a href="../api-reference/">HTTP API reference</a></li><li><a href="../events/">Event stream reference</a></li></ol></nav>
+<article>
+<h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Link to this section">#</a></h1>
+<p>This guide shows how to install and start Lumen from its source folder. The steps come from <code>package.json</code>, the top of <code>server.js</code>, and the HTTP listener code.</p>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Lumen stops processes with <code>taskkill</code>, opens folders with <code>explorer.exe</code>, and opens sign-in windows with <code>cmd.exe</code>.</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>24.x. <code>lib/cleanup.js</code> targets Node 24; <code>lib/runpod.js</code> needs Node 18 or later for global <code>fetch</code>.</td>
+</tr>
+<tr>
+<td>Claude Code CLI</td>
+<td>Installed and signed in. Lumen looks for <code>%USERPROFILE%\.local\bin\claude.exe</code> first, then for <code>claude</code> on <code>PATH</code>.</td>
+</tr>
+<tr>
+<td>Codex CLI</td>
+<td>Installed by <code>npm install</code> as the <code>@openai/codex</code> dependency. A global npm install is the fallback. Sign in once.</td>
+</tr>
+<tr>
+<td>Free port</td>
+<td><code>4777</code> on <code>127.0.0.1</code>.</td>
+</tr>
+<tr>
+<td>Optional: <code>RUNPOD_API_KEY</code></td>
+<td>Turns on the cloud GPU panel (Forge). Without it, Forge calls return <code>RUNPOD_API_KEY not set</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="folder-layout">Folder layout<a class="headerlink" href="#folder-layout" title="Link to this section">#</a></h2>
+<p>Lumen expects its data folder next to the app folder:</p>
+<div class="highlight"><pre><span></span><code>&lt;hub&gt;/
+├── app/          source: server.js, lib/, public/, tools/, package.json
+└── world/        data: rooms.json, board.json, events.jsonl, settings, logs, island folders
+</code></pre></div>
+<p><code>server.js</code> resolves the data folder as <code>../world</code> relative to itself.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>world/rooms.json</code> must exist</p>
+<p>The server reads <code>world/rooms.json</code> on start and does not create it. It must contain a JSON array of island objects. <code>createRoom()</code> in <code>server.js</code> writes these fields: <code>id</code>, <code>name</code>, <code>kind</code>, <code>x</code>, <code>y</code>, <code>size</code>, <code>look</code>, <code>glyph</code>, <code>purpose</code>, and optional <code>links</code> and <code>keywords</code>. Several routes default to an island with the ID <code>citadel</code>.</p>
+</div>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Link to this section">#</a></h2>
+<ol>
+<li>
+<p>Open a terminal in the app folder:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd </span><span class="p">&lt;</span><span class="n">hub</span><span class="p">&gt;\</span><span class="n">app</span>
+</code></pre></div>
+</li>
+<li>
+<p>Install the dependencies listed in <code>package.json</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">npm</span> <span class="n">install</span>
+</code></pre></div>
+<p>This installs <code>@openai/codex</code>, <code>three</code>, <code>postprocessing</code>, <code>n8ao</code>, <code>camera-controls</code>, and <code>marked</code>. The browser UI loads the last five from the <code>/vendor/</code> route.</p>
+</li>
+</ol>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Link to this section">#</a></h2>
+<ol>
+<li>
+<p>Start the server:</p>
+<div class="highlight"><pre><span></span><code><span class="n">npm</span> <span class="nb">start</span>
+</code></pre></div>
+<p><code>npm start</code> runs <code>node server.js</code>. The console prints the Claude and Codex paths it found, then:</p>
+<div class="highlight"><pre><span></span><code>Lumen is open at http://127.0.0.1:4777
+</code></pre></div>
+</li>
+<li>
+<p>Open <code>http://127.0.0.1:4777</code> in a browser. Use that exact host and port: the server rejects other <code>Host</code> headers with <code>421</code>.</p>
+</li>
+<li>
+<p>Check sign-in with <a href="../api-reference/#get-apiaccounts"><code>GET /api/accounts</code></a>. To sign in, use <a href="../api-reference/#post-apiaccountslogin"><code>POST /api/accounts/login</code></a>, which opens the official CLI sign-in window. You finish the sign-in yourself.</p>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Second start</p>
+<p>If port 4777 is already in use, the new process prints <code>Lumen is already running at http://127.0.0.1:4777</code> and exits with code 0.</p>
+</div>
+<h2 id="run-your-first-goal">Run your first goal<a class="headerlink" href="#run-your-first-goal" title="Link to this section">#</a></h2>
+<p>The browser UI has a composer (<code>&lt;form id="composer"&gt;</code> in <code>public/index.html</code>) with the prompt "Ask a question, or describe a job…". Whatever you send there becomes a <code>POST /api/goal</code> request. You can send the same request from a script:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Invoke-RestMethod</span> <span class="n">-Method</span> <span class="n">Post</span> <span class="n">-Uri</span> <span class="n">http</span><span class="p">://</span><span class="n">127</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span><span class="p">:</span><span class="n">4777</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">goal</span> <span class="p">`</span>
+  <span class="n">-Headers</span> <span class="p">@{</span> <span class="n">Origin</span> <span class="p">=</span> <span class="s1">'http://127.0.0.1:4777'</span> <span class="p">}</span> <span class="n">-ContentType</span> <span class="s1">'application/json'</span> <span class="p">`</span>
+  <span class="n">-Body</span> <span class="s1">'{"room": "citadel", "text": "Write a one-page checklist for publishing a blog post", "mode": "auto"}'</span>
+</code></pre></div>
+<ol>
+<li>The response is the new goal with <code>status: "queued"</code>.</li>
+<li>Follow progress on the <a href="../events/">event stream</a>: <code>goal_new</code>, <code>plan</code>, <code>task_start</code>, <code>task_log</code>, <code>file_new</code>, and finally <code>goal_done</code> or <code>goal_fail</code>.</li>
+<li>List the results with <a href="../api-reference/#get-apifilesroom"><code>GET /api/files/{room}</code></a>, and open one with <code>GET /files/{room}/{path}</code>.</li>
+</ol>
+<h2 id="stop">Stop<a class="headerlink" href="#stop" title="Link to this section">#</a></h2>
+<ul>
+<li>To stop one goal, send <code>POST /api/stop</code> with <code>{"goalId": "&lt;id&gt;"}</code>.</li>
+<li>To stop all work, send <code>POST /api/stop</code> with an empty body. The UI's global stop does the same.</li>
+<li>To stop the server, press Ctrl+C in its terminal. On exit, Lumen ends every live worker process tree.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Restarts</p>
+<p>After a restart, goals that never started and goals waiting on a plan check go back in the queue. Goals that were running or waiting on another card come back as <code>interrupted</code>, because their files may be half-written. Resume or drop each one with <a href="../api-reference/#post-apigoalresume"><code>POST /api/goal/resume</code></a>.</p>
+</div>
+<h2 id="developer-tool">Developer tool<a class="headerlink" href="#developer-tool" title="Link to this section">#</a></h2>
+<p><code>tools/cutout.py</code> removes the flat dark background around an island illustration and saves a transparent PNG. It needs Python with NumPy, Pillow, and SciPy:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">-I</span> <span class="n">tools</span><span class="p">\</span><span class="n">cutout</span><span class="p">.</span><span class="n">py</span> <span class="k">in</span><span class="p">.</span><span class="n">png</span> <span class="n">out</span><span class="p">.</span><span class="n">png</span> <span class="n">800</span>
+</code></pre></div>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>

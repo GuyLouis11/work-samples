@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP API reference · Guy Sphatt · Work samples</title>
+<meta name="description" content="Lumen&#x27;s browser UI talks to server.js over a small JSON API. This page lists every route in the handle function of server.js. Line numbers refer to the source read on 2026-11-25.">
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../../../">Home</a><a href="../../" aria-current=page>Technical writing</a><a href="../../../case-studies/">Case studies</a><a href="../../../ads/">Ads</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">Home</a> / <a href="../../">Technical writing</a> / <a href="../">Lumen</a></nav>
+<nav class="setnav" aria-label="Pages in this set"><ol><li><a href="../">Lumen developer docs</a></li><li><a href="../getting-started/">Getting started</a></li><li><a href="./" aria-current="page">HTTP API reference</a></li><li><a href="../events/">Event stream reference</a></li></ol></nav>
+<article>
+<h1 id="http-api-reference">HTTP API reference<a class="headerlink" href="#http-api-reference" title="Link to this section">#</a></h1>
+<p>Lumen's browser UI talks to <code>server.js</code> over a small JSON API. This page lists every route in the <code>handle()</code> function of <code>server.js</code>. Line numbers refer to the source read on 2026-11-25.</p>
+<div class="admonition note">
+<p class="admonition-title">Not a public API</p>
+<p>The API serves Lumen's own UI on the local machine. It has no versioning, no authentication tokens, and no stability promise. Its security comes from the loopback bind and the <code>Host</code> and <code>Origin</code> checks below.</p>
+</div>
+<h2 id="base-url-and-conventions">Base URL and conventions<a class="headerlink" href="#base-url-and-conventions" title="Link to this section">#</a></h2>
+<div class="highlight"><pre><span></span><code>http://127.0.0.1:4777
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Behaviour</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host check</td>
+<td>Every request must carry <code>Host: 127.0.0.1:4777</code> or <code>Host: localhost:4777</code>. Otherwise: <code>421 {"error": "wrong host"}</code>.</td>
+<td><code>server.js</code> L1875–1877</td>
+</tr>
+<tr>
+<td>Origin check</td>
+<td>Every <code>POST</code> must carry <code>Origin: http://127.0.0.1:4777</code> or <code>http://localhost:4777</code>. Otherwise: <code>403 {"error": "origin not allowed"}</code>.</td>
+<td>L1879–1881</td>
+</tr>
+<tr>
+<td>Request body</td>
+<td>JSON. The server parses at most 100,000 characters and drops the connection beyond that. A body that does not parse counts as <code>{}</code>.</td>
+<td>L1872</td>
+</tr>
+<tr>
+<td>Methods</td>
+<td>Routes in the POST table answer <code>POST</code> only. Every other route answers any method other than <code>POST</code>; the UI uses <code>GET</code>.</td>
+<td>L1879, L2135</td>
+</tr>
+<tr>
+<td>Content type</td>
+<td>Responses are <code>application/json</code> unless noted.</td>
+<td>L1864</td>
+</tr>
+<tr>
+<td>Unknown POST route</td>
+<td><code>404 {"error": "no route"}</code></td>
+<td>L2133</td>
+</tr>
+<tr>
+<td>Unknown GET route</td>
+<td>Served as a static file from <code>public/</code>, or <code>404 {"error": "not found"}</code>.</td>
+<td>L2198</td>
+</tr>
+<tr>
+<td>Server error</td>
+<td><code>500 {"error": "Something went wrong on that request."}</code>. The server keeps running.</td>
+<td>L2201–2204</td>
+</tr>
+<tr>
+<td>Validation errors</td>
+<td><code>400</code>, <code>404</code>, or <code>409</code> with <code>{"error": "&lt;plain-English message&gt;"}</code>.</td>
+<td>throughout</td>
+</tr>
+</tbody>
+</table>
+<p>Example call from PowerShell:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Invoke-RestMethod</span> <span class="n">-Method</span> <span class="n">Post</span> <span class="n">-Uri</span> <span class="n">http</span><span class="p">://</span><span class="n">127</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span><span class="p">:</span><span class="n">4777</span><span class="p">/</span><span class="n">api</span><span class="p">/</span><span class="n">goal</span> <span class="p">`</span>
+  <span class="n">-Headers</span> <span class="p">@{</span> <span class="n">Origin</span> <span class="p">=</span> <span class="s1">'http://127.0.0.1:4777'</span> <span class="p">}</span> <span class="n">-ContentType</span> <span class="s1">'application/json'</span> <span class="p">`</span>
+  <span class="n">-Body</span> <span class="s1">'{"room": "citadel", "text": "Summarize the files in this island", "mode": "auto"}'</span>
+</code></pre></div>
+<h2 id="route-index">Route index<a class="headerlink" href="#route-index" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Routes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#goals-and-tasks">Goals and tasks</a></td>
+<td><code>GET /api/state</code>, <code>POST /api/goal</code>, <code>POST /api/stop</code>, <code>POST /api/stop-task</code>, <code>POST /api/approve</code>, <code>POST /api/goal/resume</code></td>
+</tr>
+<tr>
+<td><a href="#event-stream">Event stream</a></td>
+<td><code>GET /api/events</code></td>
+</tr>
+<tr>
+<td><a href="#islands-and-files">Islands and files</a></td>
+<td><code>POST /api/rooms</code>, <code>POST /api/rooms/links</code>, <code>POST /api/rooms/archive</code>, <code>POST /api/rooms/from-chat</code>, <code>GET /api/files/{room}</code>, <code>GET /files/{room}/{path}</code>, <code>GET /api/brain</code></td>
+</tr>
+<tr>
+<td><a href="#playbooks">Playbooks</a></td>
+<td><code>GET /api/playbooks</code>, <code>POST /api/playbooks/run</code>, <code>POST /api/playbooks/install</code>, <code>POST /api/playbooks/save</code>, <code>POST /api/playbooks/delete</code></td>
+</tr>
+<tr>
+<td><a href="#routines">Routines</a></td>
+<td><code>GET /api/routines</code>, <code>POST /api/routines</code>, <code>POST /api/routines/toggle</code>, <code>POST /api/routines/delete</code>, <code>POST /api/routines/run</code></td>
+</tr>
+<tr>
+<td><a href="#settings-models-and-accounts">Settings, models, and accounts</a></td>
+<td><code>GET /api/settings</code>, <code>POST /api/settings</code>, <code>GET /api/models</code>, <code>GET /api/usage</code>, <code>GET /api/accounts</code>, <code>POST /api/accounts/login</code>, <code>GET /api/prefs</code>, <code>GET /api/status</code>, <code>GET /api/brief</code></td>
+</tr>
+<tr>
+<td><a href="#chat-history-and-memory">Chat history and memory</a></td>
+<td><code>GET /api/history</code>, <code>GET /api/history/item</code>, <code>POST /api/history/link</code>, <code>POST /api/history/continue</code>, <code>GET /api/memory</code>, <code>GET /api/memory/item</code>, <code>POST /api/memory/run</code>, <code>GET /api/knows</code>, <code>POST /api/knows/open</code>, <code>GET /api/atlas</code>, <code>POST /api/atlas/rebuild</code></td>
+</tr>
+<tr>
+<td><a href="#quality-tower">Quality Tower</a></td>
+<td><code>GET /api/qa</code>, <code>POST /api/qa/check</code>, <code>POST /api/qa/fix</code>, <code>POST /api/qa/deep</code>, <code>POST /api/qa/dismiss</code></td>
+</tr>
+<tr>
+<td><a href="#cleanup">Cleanup</a></td>
+<td><code>GET /api/cleanup</code>, <code>POST /api/cleanup/scan</code>, <code>POST /api/cleanup/recycle</code>, <code>POST /api/cleanup/explain</code>, <code>POST /api/cleanup/keep</code>, <code>POST /api/cleanup/reveal</code></td>
+</tr>
+<tr>
+<td><a href="#forge-cloud-gpus">Forge (cloud GPUs)</a></td>
+<td><code>GET /api/forge</code>, <code>GET /api/forge/gpus</code>, <code>POST /api/forge/start</code>, <code>POST /api/forge/stop</code>, <code>POST /api/forge/delete</code>, <code>POST /api/forge/create</code></td>
+</tr>
+<tr>
+<td><a href="#static-files">Static files</a></td>
+<td><code>GET /</code>, <code>GET /vendor/{package}/{path}</code>, <code>GET /{file}</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="goals-and-tasks">Goals and tasks<a class="headerlink" href="#goals-and-tasks" title="Link to this section">#</a></h2>
+<h3 id="get-apistate">GET /api/state<a class="headerlink" href="#get-apistate" title="Link to this section">#</a></h3>
+<p>Returns a snapshot of the world. The UI calls it once on load, then follows the event stream. Source: L2135.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rooms</code></td>
+<td>array</td>
+<td>Every island from <code>rooms.json</code>.</td>
+</tr>
+<tr>
+<td><code>goals</code></td>
+<td>array</td>
+<td>The last 60 goals from <code>board.json</code>, with their tasks.</td>
+</tr>
+<tr>
+<td><code>running</code></td>
+<td>array of strings</td>
+<td>IDs of goals that are running now.</td>
+</tr>
+<tr>
+<td><code>queued</code></td>
+<td>array of strings</td>
+<td>IDs of goals in the queue.</td>
+</tr>
+<tr>
+<td><code>limits</code></td>
+<td>object</td>
+<td><code>{tasksPerGoal: 5, taskTimeoutMin: 15, goalsAtOnce: 3, perAgent: {claude: 2, codex: 2, image: 1, computer: 1, helper: 1, quick: 2}}</code></td>
+</tr>
+<tr>
+<td><code>usage</code></td>
+<td>object</td>
+<td>Same as <a href="#get-apiusage"><code>GET /api/usage</code></a>.</td>
+</tr>
+<tr>
+<td><code>health</code></td>
+<td>object</td>
+<td><code>{claude: boolean, codex: boolean}</code>: whether each CLI was found.</td>
+</tr>
+<tr>
+<td><code>now</code></td>
+<td>number</td>
+<td>Server time in epoch milliseconds.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apigoal">POST /api/goal<a class="headerlink" href="#post-apigoal" title="Link to this section">#</a></h3>
+<p>Creates a goal and queues it. Source: L1883–1893.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>yes</td>
+<td>The goal. Trimmed and cut to 4,000 characters.</td>
+</tr>
+<tr>
+<td><code>room</code></td>
+<td>string</td>
+<td>no</td>
+<td>Island ID. Default <code>citadel</code>. An unknown ID falls back to the first island.</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>auto</code> (default), <code>ask</code>, <code>claude</code>, <code>codex</code>, or <code>image</code>. Any other value becomes <code>auto</code>.</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>In <code>auto</code> mode, pause for a plan check before workers start.</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>string</td>
+<td>no</td>
+<td>Model ID to use instead of the default.</td>
+</tr>
+</tbody>
+</table>
+<p>In <code>auto</code> mode, a text that looks like a plain question switches to <code>ask</code> and gets <code>autoAsk: true</code>.</p>
+<p><strong>Response <code>200</code>:</strong> the new goal object.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"g&lt;base36 time&gt;"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"room"</span><span class="p">:</span><span class="w"> </span><span class="s2">"citadel"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Summarize the files in this island"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"review"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"queued"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"created"</span><span class="p">:</span><span class="w"> </span><span class="mi">1764100000000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tasks"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">"craft"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>400 {"error": "empty goal"}</code> when <code>text</code> is empty.</p>
+<h3 id="post-apistop">POST /api/stop<a class="headerlink" href="#post-apistop" title="Link to this section">#</a></h3>
+<p>Stops one goal, or every active goal when <code>goalId</code> is absent. It cancels pending approval cards, removes queued goals, and ends worker process trees. Source: L2094 and <code>stop()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goalId</code></td>
+<td>string</td>
+<td>no</td>
+<td>Goal to stop. Omit to stop all.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"stopped": &lt;number of goals stopped&gt;}</code></p>
+<h3 id="post-apistop-task">POST /api/stop-task<a class="headerlink" href="#post-apistop-task" title="Link to this section">#</a></h3>
+<p>Stops one worker without stopping its goal. Source: L2127–2132.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>taskId</code></td>
+<td>string</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. <strong>Errors:</strong> <code>404 {"error": "That worker has already finished."}</code></p>
+<h3 id="post-apiapprove">POST /api/approve<a class="headerlink" href="#post-apiapprove" title="Link to this section">#</a></h3>
+<p>Answers a waiting approval card. Source: L1994–2001.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goalId</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Goal that waits.</td>
+</tr>
+<tr>
+<td><code>approvalId</code></td>
+<td>string</td>
+<td>yes</td>
+<td>ID of the card, from the <code>approval_new</code> event.</td>
+</tr>
+<tr>
+<td><code>decision</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>approve</code> (default), <code>revise</code>, <code>cancel</code>, <code>answer</code>, or <code>skip</code>.</td>
+</tr>
+<tr>
+<td><code>choice</code></td>
+<td>string</td>
+<td>no</td>
+<td>Chosen option for a question card. Max 300 characters.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>string</td>
+<td>no</td>
+<td>What to change (<code>revise</code>) or a free answer. Max 1,000 characters.</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>object</td>
+<td>no</td>
+<td>Per-task model overrides.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. <strong>Errors:</strong> <code>409 {"error": "That card was already answered."}</code></p>
+<h3 id="post-apigoalresume">POST /api/goal/resume<a class="headerlink" href="#post-apigoalresume" title="Link to this section">#</a></h3>
+<p>Resumes or drops a goal that a server restart interrupted. Source: L2002–2010.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goalId</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Goal with status <code>interrupted</code>.</td>
+</tr>
+<tr>
+<td><code>drop</code></td>
+<td>boolean</td>
+<td>no</td>
+<td><code>true</code> marks the goal <code>stopped</code> instead of resuming it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. <strong>Errors:</strong> <code>409 {"error": "That goal is not waiting to be resumed."}</code></p>
+<h2 id="event-stream">Event stream<a class="headerlink" href="#event-stream" title="Link to this section">#</a></h2>
+<h3 id="get-apievents">GET /api/events<a class="headerlink" href="#get-apievents" title="Link to this section">#</a></h3>
+<p>Opens a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">server-sent events</a> stream. The server first replays up to the last 200 stored events, then pushes each new event as it happens. Source: L2180–2184.</p>
+<ul>
+<li>Response headers: <code>Content-Type: text/event-stream</code>, <code>Cache-Control: no-cache</code>, <code>Connection: keep-alive</code>.</li>
+<li>Each message is one line: <code>data: &lt;event JSON&gt;</code>.</li>
+</ul>
+<p>See the <a href="../events/">Event stream reference</a> for the event shape and types.</p>
+<h2 id="islands-and-files">Islands and files<a class="headerlink" href="#islands-and-files" title="Link to this section">#</a></h2>
+<h3 id="post-apirooms">POST /api/rooms<a class="headerlink" href="#post-apirooms" title="Link to this section">#</a></h3>
+<p>Creates an island. Source: L1993 and <code>createRoom()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Max 40 characters. The ID is derived from it.</td>
+</tr>
+<tr>
+<td><code>purpose</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Max 600 characters. Goes into every worker prompt for this island.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>string</td>
+<td>no</td>
+<td>Short label. Default <code>New island</code>.</td>
+</tr>
+<tr>
+<td><code>look</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>tower</code> (default), <code>market</code>, <code>farm</code>, <code>workshop</code>, <code>chapel</code>, or <code>mine</code>.</td>
+</tr>
+<tr>
+<td><code>glyph</code></td>
+<td>string</td>
+<td>no</td>
+<td>One or two characters shown on the island.</td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td>array of strings</td>
+<td>no</td>
+<td>Existing project folders to link. Folders that do not exist are ignored.</td>
+</tr>
+<tr>
+<td><code>keywords</code></td>
+<td>array of strings</td>
+<td>no</td>
+<td>Up to 12 words for matching chats to this island.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> the island object. <strong>Errors:</strong> <code>400</code> when <code>name</code> or <code>purpose</code> is missing, or when the world already has 12 islands.</p>
+<h3 id="post-apiroomslinks">POST /api/rooms/links<a class="headerlink" href="#post-apiroomslinks" title="Link to this section">#</a></h3>
+<p>Adds or removes a linked project folder. Nothing is moved. Source: L1932–1945.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Island ID.</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Absolute folder path.</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>boolean</td>
+<td>no</td>
+<td><code>true</code> removes the link.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> the updated island. <strong>Errors:</strong> <code>404</code> for an unknown island; <code>400</code> when the folder does not exist, or when the path is a whole drive or a system folder.</p>
+<h3 id="post-apiroomsarchive">POST /api/rooms/archive<a class="headerlink" href="#post-apiroomsarchive" title="Link to this section">#</a></h3>
+<p>Archives an island the user added. Its folder moves to <code>world/archived/</code>; nothing is deleted. Its routines are removed. Source: L1965–1975.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. <strong>Errors:</strong> <code>400</code> for a built-in island; <code>409 {"error": "Stop the work running there first."}</code></p>
+<h3 id="post-apiroomsfrom-chat">POST /api/rooms/from-chat<a class="headerlink" href="#post-apiroomsfrom-chat" title="Link to this section">#</a></h3>
+<p>Creates an island from a desktop chat in the history list. The island is named after the chat and linked to the chat's project folder when that folder is a real project. Source: L1976–1992.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>claude</code> or <code>codex</code>.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Chat ID from <a href="#chat-history-and-memory"><code>GET /api/history</code></a>.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>no</td>
+<td>Island name. Default: the chat title.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"room": &lt;island&gt;, "linked": boolean}</code>. <strong>Errors:</strong> <code>404 {"error": "That chat is gone."}</code>; <code>400</code> from <code>createRoom()</code>.</p>
+<h3 id="get-apifilesroom">GET /api/files/{room}<a class="headerlink" href="#get-apifilesroom" title="Link to this section">#</a></h3>
+<p>Lists the user-facing files in an island folder, newest first. Lumen's own bookkeeping (<code>requests/</code> and every dot-named file or folder) is left out. Source: L2187–2195.</p>
+<p><strong>Response <code>200</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"notes/checklist.md"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">2048</span><span class="p">,</span><span class="w"> </span><span class="nt">"mtime"</span><span class="p">:</span><span class="w"> </span><span class="mi">1764100000000</span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>404 {"error": "No such island."}</code></p>
+<h3 id="get-filesroompath">GET /files/{room}/{path}<a class="headerlink" href="#get-filesroompath" title="Link to this section">#</a></h3>
+<p>Returns one raw file from an island folder. The content type comes from the file extension (for example <code>.md</code> is <code>text/plain; charset=utf-8</code>, <code>.png</code> is <code>image/png</code>). Source: L2196 and <code>serveFile()</code>.</p>
+<p><strong>Errors:</strong> <code>404 {"error": "not found"}</code> for an unknown island, a folder, a missing file, or a path that escapes the island folder.</p>
+<h3 id="get-apibrain">GET /api/brain<a class="headerlink" href="#get-apibrain" title="Link to this section">#</a></h3>
+<p>Returns the digest that workers read for an island. Source: L2139–2144.</p>
+<table>
+<thead>
+<tr>
+<th>Query parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>room</code></td>
+<td>Island ID. Default: the first island.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"journal": "&lt;markdown&gt;", "chats": "&lt;markdown&gt;"}</code>. The server rewrites the digest when it is more than a minute old.</p>
+<h2 id="playbooks">Playbooks<a class="headerlink" href="#playbooks" title="Link to this section">#</a></h2>
+<h3 id="get-apiplaybooks">GET /api/playbooks<a class="headerlink" href="#get-apiplaybooks" title="Link to this section">#</a></h3>
+<p><strong>Response <code>200</code>:</strong> <code>{"installed": [&lt;playbook&gt;], "templates": [&lt;template&gt;]}</code>. Source: L2145.</p>
+<h3 id="post-apiplaybooksrun">POST /api/playbooks/run<a class="headerlink" href="#post-apiplaybooksrun" title="Link to this section">#</a></h3>
+<p>Starts a goal from a saved playbook. Source: L2011–2015.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Playbook ID.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>string</td>
+<td>depends</td>
+<td>Extra instructions. Required when the playbook's <code>input.required</code> is <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>Overrides the playbook's plan-check setting.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> the new goal object. <strong>Errors:</strong> <code>404 {"error": "No such playbook."}</code>; <code>400</code> when required input is missing.</p>
+<h3 id="post-apiplaybooksinstall">POST /api/playbooks/install<a class="headerlink" href="#post-apiplaybooksinstall" title="Link to this section">#</a></h3>
+<p>Installs a template as a playbook. If the template suggests a schedule, Lumen creates the routine switched <strong>off</strong>. Source: L2016–2019.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>template</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Template ID.</td>
+</tr>
+<tr>
+<td><code>room</code></td>
+<td>string</td>
+<td>no</td>
+<td>Island ID. Default: the template's island, or a new island the template describes.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true, "playbook": &lt;playbook&gt;, "room": &lt;island&gt;}</code>. <strong>Errors:</strong> <code>404</code> for an unknown template; <code>400</code> when no island fits.</p>
+<h3 id="post-apiplaybookssave">POST /api/playbooks/save<a class="headerlink" href="#post-apiplaybookssave" title="Link to this section">#</a></h3>
+<p>Saves a finished goal's plan as a playbook. Source: L2020–2031.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>goalId</code></td>
+<td>string</td>
+<td>yes</td>
+<td>A goal with status <code>done</code> or <code>partial</code> that has tasks.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>no</td>
+<td>Max 40 characters. Default: the goal text.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> the playbook object. <strong>Errors:</strong> <code>400 {"error": "Only a finished goal can be saved as a playbook."}</code></p>
+<h3 id="post-apiplaybooksdelete">POST /api/playbooks/delete<a class="headerlink" href="#post-apiplaybooksdelete" title="Link to this section">#</a></h3>
+<p>Moves a playbook file to <code>playbooks/removed/</code> and removes its routines. Source: L2032–2038.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. <strong>Errors:</strong> <code>404 {"error": "No such playbook."}</code></p>
+<h2 id="routines">Routines<a class="headerlink" href="#routines" title="Link to this section">#</a></h2>
+<h3 id="get-apiroutines">GET /api/routines<a class="headerlink" href="#get-apiroutines" title="Link to this section">#</a></h3>
+<p><strong>Response <code>200</code>:</strong> an array of routine objects. Source: L2168.</p>
+<h3 id="post-apiroutines">POST /api/routines<a class="headerlink" href="#post-apiroutines" title="Link to this section">#</a></h3>
+<p>Creates a routine, or updates one when <code>id</code> matches. Source: L1951–1961.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>room</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Island ID.</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Goal text. Max 2,000 characters.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>no</td>
+<td>Existing routine to update.</td>
+</tr>
+<tr>
+<td><code>every</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>hour</code>, <code>day</code> (default), <code>weekday</code>, or <code>week</code>.</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>HH:MM</code>. Default <code>09:00</code>.</td>
+</tr>
+<tr>
+<td><code>day</code></td>
+<td>number</td>
+<td>no</td>
+<td>Day for weekly routines. Default <code>1</code>.</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>string</td>
+<td>no</td>
+<td><code>auto</code> (default), <code>claude</code>, <code>codex</code>, or <code>image</code>.</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>Pause for a plan check.</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>Default <code>true</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> the routine object with its computed <code>nextRun</code>. <strong>Errors:</strong> <code>400 {"error": "A routine needs an island and a goal."}</code></p>
+<h3 id="post-apiroutinestoggle">POST /api/routines/toggle<a class="headerlink" href="#post-apiroutinestoggle" title="Link to this section">#</a></h3>
+<p>Body: <code>{"id": "&lt;routine id&gt;", "enabled": true}</code>. <strong>Response <code>200</code>:</strong> the routine. <strong>Errors:</strong> <code>404</code>. Source: L1962.</p>
+<h3 id="post-apiroutinesdelete">POST /api/routines/delete<a class="headerlink" href="#post-apiroutinesdelete" title="Link to this section">#</a></h3>
+<p>Body: <code>{"id": "&lt;routine id&gt;"}</code>. <strong>Response <code>200</code>:</strong> <code>{"ok": true}</code>. Source: L1963.</p>
+<h3 id="post-apiroutinesrun">POST /api/routines/run<a class="headerlink" href="#post-apiroutinesrun" title="Link to this section">#</a></h3>
+<p>Starts a routine now. Body: <code>{"id": "&lt;routine id&gt;"}</code>. <strong>Response <code>200</code>:</strong> the routine. <strong>Errors:</strong> <code>404</code>. Source: L1964.</p>
+<h2 id="settings-models-and-accounts">Settings, models, and accounts<a class="headerlink" href="#settings-models-and-accounts" title="Link to this section">#</a></h2>
+<h3 id="get-apisettings">GET /api/settings<a class="headerlink" href="#get-apisettings" title="Link to this section">#</a></h3>
+<p><strong>Response <code>200</code>:</strong> <code>{"settings": &lt;settings&gt;, "models": [&lt;model&gt;], "skills": [&lt;skill&gt;]}</code>. Source: L2169.</p>
+<h3 id="post-apisettings">POST /api/settings<a class="headerlink" href="#post-apisettings" title="Link to this section">#</a></h3>
+<p>Updates settings. The server accepts only known keys and valid values, ignores everything else, saves, and emits a <code>settings</code> event. Source: L1894–1923.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Accepted values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mastermind</code>, <code>techMastermind</code>, <code>quickModel</code></td>
+<td>A model ID from the model list.</td>
+</tr>
+<tr>
+<td><code>researchMastermind</code></td>
+<td>A model ID, or <code>""</code> for none.</td>
+</tr>
+<tr>
+<td><code>routing</code></td>
+<td><code>smart</code>, <code>best</code>, or <code>fixed</code>.</td>
+</tr>
+<tr>
+<td><code>codexEffort</code></td>
+<td><code>low</code>, <code>medium</code>, or <code>high</code>.</td>
+</tr>
+<tr>
+<td><code>allowed</code></td>
+<td>Array of model IDs. Must include at least one Claude and one GPT model.</td>
+</tr>
+<tr>
+<td><code>defaults</code></td>
+<td><code>{claude, codex, image}</code> model IDs of the matching family.</td>
+</tr>
+<tr>
+<td><code>skills</code>, <code>web</code>, <code>autoTech</code>, <code>limitAware</code>, <code>crossCheck</code>, <code>qualityFirst</code></td>
+<td>Boolean.</td>
+</tr>
+<tr>
+<td><code>brainPick</code></td>
+<td><code>main</code> or <code>rules</code>.</td>
+</tr>
+<tr>
+<td><code>guard</code></td>
+<td>Object of positive numbers for <code>claudeUSD</code>, <code>codexTokens</code>, <code>steps</code>, <code>repeat</code>, <code>window</code>.</td>
+</tr>
+<tr>
+<td><code>renderGuard</code>, <code>qa</code>, <code>deepMemory</code></td>
+<td><code>on</code> or <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>cleanupScan</code></td>
+<td><code>week</code> or <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>helperModel</code></td>
+<td>A model ID of tier 2 or lower.</td>
+</tr>
+<tr>
+<td><code>computerUse</code></td>
+<td><code>ask</code>, <code>allowed</code>, or <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>roomMasterminds</code></td>
+<td>Object mapping island IDs to model IDs.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> same shape as <code>GET /api/settings</code>.</p>
+<h3 id="get-apimodels">GET /api/models<a class="headerlink" href="#get-apimodels" title="Link to this section">#</a></h3>
+<p>Returns the model catalog with plan-limit usage. Source: L2137–2138.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>models</code></td>
+<td>Array of <code>{id, family, label, tier, best, use, avoid, score, cost, mins}</code>.</td>
+</tr>
+<tr>
+<td><code>allowed</code></td>
+<td>Model IDs the user allows.</td>
+</tr>
+<tr>
+<td><code>pct</code></td>
+<td><code>{claude, gpt}</code>: current plan-limit use in percent.</td>
+</tr>
+<tr>
+<td><code>hot</code>, <code>limitAware</code></td>
+<td>Routing hints.</td>
+</tr>
+<tr>
+<td><code>used</code></td>
+<td>Per-model runs, tokens, and cost for the last 7 days.</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td><code>{mastermind, technical, research, helper, defaults}</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Citation for the benchmark figures.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiusage">GET /api/usage<a class="headerlink" href="#get-apiusage" title="Link to this section">#</a></h3>
+<p>Source: L2136 and <code>usageSummary()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>today</code></td>
+<td>Today's usage record.</td>
+</tr>
+<tr>
+<td><code>days</code></td>
+<td>The last 7 days, oldest first.</td>
+</tr>
+<tr>
+<td><code>rooms</code></td>
+<td>Per-island <code>{tokens, costUSD, runs}</code>.</td>
+</tr>
+<tr>
+<td><code>top</code></td>
+<td>The 5 goals with the most tokens.</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>Per-model <code>{runs, tokens, costUSD}</code> over the last 7 days.</td>
+</tr>
+<tr>
+<td><code>limits</code></td>
+<td>Last known plan limits per agent.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiaccounts">GET /api/accounts<a class="headerlink" href="#get-apiaccounts" title="Link to this section">#</a></h3>
+<p>Reports whether each CLI is signed in. Source: L2170 and <code>accountStatus()</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"claude"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"signedIn"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Claude subscription"</span><span class="p">,</span><span class="w"> </span><span class="nt">"email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"u…@example.com"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expires"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"codex"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"signedIn"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ChatGPT subscription"</span><span class="p">,</span><span class="w"> </span><span class="nt">"plan"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"raw"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;first 120 characters of the CLI status line&gt;"</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The email is always masked, because any local page can read this route.</p>
+<h3 id="post-apiaccountslogin">POST /api/accounts/login<a class="headerlink" href="#post-apiaccountslogin" title="Link to this section">#</a></h3>
+<p>Opens the official sign-in window for one CLI in a new console. The user finishes the sign-in. Source: L1925–1930.</p>
+<table>
+<thead>
+<tr>
+<th>Body field</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>who</code></td>
+<td><code>claude</code> (default) or <code>codex</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"ok": true}</code></p>
+<h3 id="get-apiprefs">GET /api/prefs<a class="headerlink" href="#get-apiprefs" title="Link to this section">#</a></h3>
+<p><strong>Response <code>200</code>:</strong> the stored preferences plus <code>text</code>, a plain-text rendering. Source: L2167.</p>
+<h3 id="get-apistatus">GET /api/status<a class="headerlink" href="#get-apistatus" title="Link to this section">#</a></h3>
+<p>Health report for the status panel. Source: L2174 and <code>statusReport()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Query parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fresh</code></td>
+<td><code>1</code> forces a new check.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{"at": &lt;ms&gt;, "worst": "ok" | "warn" | "bad", "items": [{"key", "name", "state", "says", "fix"}], ...}</code>. Items are sorted worst first.</p>
+<h3 id="get-apibrief">GET /api/brief<a class="headerlink" href="#get-apibrief" title="Link to this section">#</a></h3>
+<p>The "since you last looked" summary. Source: L2148–2160.</p>
+<table>
+<thead>
+<tr>
+<th>Query parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>since</code></td>
+<td>Epoch milliseconds. Default: 24 hours ago.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response <code>200</code>:</strong> <code>{since, finished, waiting, interrupted, pct, forge, today, offRoutines, qaOpen, qaRoom, cleanup}</code>. <code>finished</code> lists up to 20 goals that ended since <code>since</code>.</p>
+<h2 id="chat-history-and-memory">Chat history and memory<a class="headerlink" href="#chat-history-and-memory" title="Link to this section">#</a></h2>
+<p>These routes read the user's local Claude Code and Codex chat histories. They never edit or delete them.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Purpose</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/history</code></td>
+<td>List of chats with matched islands, the reason for each match, the pinned island, and a one-line memory gist.</td>
+<td>L2171–2173</td>
+</tr>
+<tr>
+<td><code>GET /api/history/item?source=&amp;id=</code></td>
+<td>One chat. <code>404</code> when not found.</td>
+<td>L2178</td>
+</tr>
+<tr>
+<td><code>POST /api/history/link</code></td>
+<td>Body <code>{id, room}</code>. Pins a chat to an island; <code>room: "none"</code> means no island, <code>""</code> lets Lumen decide again. Returns <code>{ok, rooms}</code>.</td>
+<td>L2095–2103</td>
+</tr>
+<tr>
+<td><code>POST /api/history/continue</code></td>
+<td>Body <code>{source, id, text, model?, room?}</code>. Continues the chat as a new goal in mode <code>resume</code>. Returns the goal.</td>
+<td>L2118–2126</td>
+</tr>
+<tr>
+<td><code>GET /api/memory</code></td>
+<td>Status of background chat summaries: <code>{on, run, total, done, stale, changed, lastAt, helper}</code>.</td>
+<td>L2175</td>
+</tr>
+<tr>
+<td><code>GET /api/memory/item?id=</code></td>
+<td>One chat summary, or <code>{none: true, running}</code>.</td>
+<td>L2176</td>
+</tr>
+<tr>
+<td><code>POST /api/memory/run</code></td>
+<td>Body <code>{id?}</code> reads one chat now; no <code>id</code> reads every changed chat. <code>409</code> when deep memory is off or a run is in progress.</td>
+<td>L2104–2111</td>
+</tr>
+<tr>
+<td><code>GET /api/knows</code></td>
+<td>What Lumen knows about: a list of <code>sources</code> with counts.</td>
+<td>L2177</td>
+</tr>
+<tr>
+<td><code>POST /api/knows/open</code></td>
+<td>Body <code>{key}</code>. Opens one known source folder in Explorer.</td>
+<td>L2112–2117</td>
+</tr>
+<tr>
+<td><code>GET /api/atlas</code></td>
+<td>The project map: <code>{text, path, updated}</code>.</td>
+<td>L2179</td>
+</tr>
+<tr>
+<td><code>POST /api/atlas/rebuild</code></td>
+<td>Starts a Claude goal that rebuilds the project map. Returns the goal.</td>
+<td>L1947–1950</td>
+</tr>
+</tbody>
+</table>
+<h2 id="quality-tower">Quality Tower<a class="headerlink" href="#quality-tower" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Body</th>
+<th>Effect</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/qa</code></td>
+<td></td>
+<td>Weekly pass rate, per-island stats, open issues, and recent checks.</td>
+<td>L2166</td>
+</tr>
+<tr>
+<td><code>POST /api/qa/check</code></td>
+<td><code>{goalId}</code></td>
+<td>Runs the quality check on a finished goal.</td>
+<td>L2079–2083</td>
+</tr>
+<tr>
+<td><code>POST /api/qa/fix</code></td>
+<td><code>{goalId}</code></td>
+<td>Starts a goal that fixes the listed issues, with a plan check. Returns the goal.</td>
+<td>L2084–2088</td>
+</tr>
+<tr>
+<td><code>POST /api/qa/deep</code></td>
+<td><code>{goalId}</code></td>
+<td>Starts a deep review by a top model from the other model family. Returns the goal.</td>
+<td>L2089–2092</td>
+</tr>
+<tr>
+<td><code>POST /api/qa/dismiss</code></td>
+<td><code>{goalId}</code></td>
+<td>Closes the open issue card.</td>
+<td>L2082</td>
+</tr>
+</tbody>
+</table>
+<p>All four POST routes return <code>404 {"error": "That job is gone."}</code> for an unknown goal.</p>
+<h2 id="cleanup">Cleanup<a class="headerlink" href="#cleanup" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Body</th>
+<th>Effect</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/cleanup</code></td>
+<td></td>
+<td>Last scan with its piles, kept count, schedule, and cached explanations.</td>
+<td>L2161–2165</td>
+</tr>
+<tr>
+<td><code>POST /api/cleanup/scan</code></td>
+<td></td>
+<td>Starts a read-only scan. <code>400</code> when the scanner is not installed.</td>
+<td>L2061</td>
+</tr>
+<tr>
+<td><code>POST /api/cleanup/recycle</code></td>
+<td><code>{confirm: true, paths: [...]}</code></td>
+<td>Moves up to 2,000 chosen items to the Recycle Bin. <code>400</code> without <code>confirm: true</code>.</td>
+<td>L2062–2071</td>
+</tr>
+<tr>
+<td><code>POST /api/cleanup/explain</code></td>
+<td><code>{pile, paths?}</code></td>
+<td>Asks the helper model to explain a pile.</td>
+<td>L2072</td>
+</tr>
+<tr>
+<td><code>POST /api/cleanup/keep</code></td>
+<td><code>{paths: [...]}</code></td>
+<td>Adds paths to the keep list. Returns <code>{ok, kept}</code>.</td>
+<td>L2073</td>
+</tr>
+<tr>
+<td><code>POST /api/cleanup/reveal</code></td>
+<td><code>{path}</code></td>
+<td>Shows one scanned file in Explorer. <code>400</code> if it is not in the last scan.</td>
+<td>L2074–2078</td>
+</tr>
+</tbody>
+</table>
+<h2 id="forge-cloud-gpus">Forge (cloud GPUs)<a class="headerlink" href="#forge-cloud-gpus" title="Link to this section">#</a></h2>
+<p>Forge manages Runpod GPU pods through <code>lib/runpod.js</code>. It needs <code>RUNPOD_API_KEY</code>. Results from the client have the shape <code>{ok: true, ...}</code> or <code>{ok: false, error}</code>; the routes return <code>200</code> or <code>400</code> to match.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Body or query</th>
+<th>Effect</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/forge</code></td>
+<td><code>?fresh=1</code></td>
+<td>Pods, balance, spend per hour, and alerts. Refreshes when the cache is older than 15 seconds.</td>
+<td>L2146</td>
+</tr>
+<tr>
+<td><code>GET /api/forge/gpus</code></td>
+<td><code>?cloud=SECURE</code> or <code>COMMUNITY</code></td>
+<td>Available GPU types.</td>
+<td>L2147</td>
+</tr>
+<tr>
+<td><code>POST /api/forge/start</code></td>
+<td><code>{id}</code></td>
+<td>Starts a stopped pod.</td>
+<td>L2039–2043</td>
+</tr>
+<tr>
+<td><code>POST /api/forge/stop</code></td>
+<td><code>{id}</code></td>
+<td>Stops a pod.</td>
+<td>L2039–2043</td>
+</tr>
+<tr>
+<td><code>POST /api/forge/delete</code></td>
+<td><code>{id, confirmName}</code></td>
+<td>Deletes a pod and its disk. <code>confirmName</code> must equal the pod name.</td>
+<td>L2044–2049</td>
+</tr>
+<tr>
+<td><code>POST /api/forge/create</code></td>
+<td><code>{confirm: true, gpuTypeId, name?, hours?, imageName?, containerDiskGb?, volumeGb?, cloudType?}</code></td>
+<td>Rents a pod. <code>hours</code> (0.25–24, default 2) sets an automatic stop deadline. <code>400</code> without <code>confirm: true</code>.</td>
+<td>L2050–2060</td>
+</tr>
+</tbody>
+</table>
+<h2 id="static-files">Static files<a class="headerlink" href="#static-files" title="Link to this section">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Serves</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /</code></td>
+<td><code>public/index.html</code></td>
+<td>L2198</td>
+</tr>
+<tr>
+<td><code>GET /vendor/{package}/{path}</code></td>
+<td>Files from <code>node_modules/</code> for <code>three</code>, <code>postprocessing</code>, <code>n8ao</code>, <code>camera-controls</code>, and <code>marked</code> only.</td>
+<td>L2197</td>
+</tr>
+<tr>
+<td><code>GET /{file}</code></td>
+<td>Any file under <code>public/</code>, for example <code>/app.js</code> or <code>/style.css</code>.</td>
+<td>L2198</td>
+</tr>
+</tbody>
+</table>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>
