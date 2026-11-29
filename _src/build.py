@@ -15,7 +15,8 @@ SRC = ROOT / "_src"
 SITE = "Guy Sphatt · Work samples"
 
 SECTIONS = [("", "Home"), ("technical-writing", "Technical writing"),
-            ("case-studies", "Case studies"), ("ads", "Ads")]
+            ("case-studies", "Case studies"), ("ads", "Ads"),
+            ("thumbnails", "Thumbnails")]
 
 DOC_SETS = {
     "technical-writing/gpu-rendering": ["index.md", "cli-reference.md", "troubleshooting.md"],
@@ -27,6 +28,7 @@ DESCRIPTIONS = {
     "technical-writing/index.md": "Developer documentation samples: getting-started guides, CLI and API references, and troubleshooting.",
     "case-studies/index.md": "Product design case studies by Guy Sphatt.",
     "ads/index.md": "Ad creative and launch films by Guy Sphatt.",
+    "thumbnails/index.md": "YouTube thumbnails and Shorts covers designed by Guy Sphatt for a documentary series, with his design process.",
 }
 
 
@@ -85,7 +87,7 @@ def build_page(src: Path):
     parts = here.split("/") if here else []
     if parts:
         trail = [f'<a href="{root}">Home</a>']
-        names = {"technical-writing": "Technical writing", "case-studies": "Case studies", "ads": "Ads",
+        names = {"technical-writing": "Technical writing", "case-studies": "Case studies", "ads": "Ads", "thumbnails": "Thumbnails",
                  "gpu-rendering": "GPU rendering", "lumen": "Lumen"}
         for i, p in enumerate(parts[:-1]):
             trail.append(f'<a href="{rel_url(here, "/".join(parts[:i+1]))}">{names.get(p, p)}</a>')
