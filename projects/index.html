@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Guy Sphatt · Work samples</title>
+<meta name="description" content="Open-source projects by Guy Sphatt on GitHub: an inbound lead router, an LLM eval harness and a Remotion ad-variant generator.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../">Guy Sphatt <span>Work samples</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../technical-writing/">Technical writing</a><a href="../case-studies/">Case studies</a><a href="../ads/">Ads</a><a href="../thumbnails/">Thumbnails</a><a href="./" aria-current=page>Projects</a></nav>
+</div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a></nav>
+
+<article>
+<h1 id="projects">Projects<a class="headerlink" href="#projects" title="Link to this section">#</a></h1>
+<p class="lede">Open-source tools I built and published on GitHub. Each one runs from its README, ships with tests, and says plainly in its Limitations section what was and was not tested.</p>
+
+<h2 id="ai-lead-router">ai-lead-router<a class="headerlink" href="#ai-lead-router" title="Link to this section">#</a></h2>
+<p><strong>Inbound lead scoring and routing.</strong> <a href="https://github.com/GuyLouis11/ai-lead-router">github.com/GuyLouis11/ai-lead-router</a> · Python, n8n, webhooks</p>
+<p>A Python service and CLI that takes inbound leads as JSON, validates and de-duplicates them, and enriches each one with company size, industry, free-mail detection and seniority from the job title. It then scores the lead through a pluggable provider: a deterministic mock by default, or any OpenAI-compatible or Anthropic endpoint, with strict JSON checks and a recorded fallback. Tiers, owner round-robin and SLAs come from a TOML rules file. Each routed lead becomes a CRM-style JSON record and a Slack-style webhook alert. It runs as an HTTP service, and an included n8n workflow calls it. 46 tests; the 15 fictional sample leads route as labeled in mock mode.</p>
+<h2 id="llm-eval-harness">llm-eval-harness<a class="headerlink" href="#llm-eval-harness" title="Link to this section">#</a></h2>
+<p><strong>Rubric grading and regression gates for LLM outputs.</strong> <a href="https://github.com/GuyLouis11/llm-eval-harness">github.com/GuyLouis11/llm-eval-harness</a> · Python, LLM evaluation</p>
+<p>A small eval harness. Rubrics are TOML files with weighted criteria and score anchors, and golden sets are JSONL. It runs deterministic checks first (regex, length, required terms, banned phrases, valid JSON, chapter timestamps, opt-in unit tests), then grades with a pluggable judge: mock, OpenAI-compatible or Anthropic. It also runs pairwise A/B comparisons with position swap to catch position bias, and a baseline-vs-candidate regression gate that exits non-zero for CI. Reports come out as Markdown and self-contained HTML. Example packs cover writing, code and video descriptions. 54 tests.</p>
+<h2 id="remotion-ad-variants">remotion-ad-variants<a class="headerlink" href="#remotion-ad-variants" title="Link to this section">#</a></h2>
+<p><strong>One creative brief to a matrix of paid-social ads.</strong> <a href="https://github.com/GuyLouis11/remotion-ad-variants">github.com/GuyLouis11/remotion-ad-variants</a> · Remotion, React, TypeScript</p>
+<p>A Remotion template that reads a brief as JSON or CSV and expands it into every hook x CTA x aspect ratio (9:16, 1:1, 16:9) x duration variant. Include and exclude rules and a cap trim the list, and each variant gets a stable name such as <code>hookA-cta1-9x16-15s</code>. Pure TypeScript modules handle the brief schema, safe zones per placement, caption timing in frames and the render plan; a React component draws the ad in brand colors. A GitHub Actions workflow, started by hand, renders each variant to MP4. 49 unit tests plus a type check; the sample brief plans 24 variants.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<span>Guy Sphatt</span>
+<a href="https://objectbloom.com">objectbloom.com</a>
+<a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a>
+</div></footer>
+</body>
+</html>
