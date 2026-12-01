@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" style="--piece:#437F28">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprigly paid social</title>
+<meta name="description" content="Paid-social and UGC ad concept board for Sprigly, a fictional countertop sprouting kit. Concept / self-initiated project by Guy Sphatt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/pf.css">
+<style>
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --accent:#8CC55A; } }
+:root[data-theme="dark"]{ --accent:#8CC55A; }
+.body>.main,.body>*{min-width:0}
+.brand{font-family:"Bricolage Grotesque",var(--sans);font-weight:800;letter-spacing:-.02em}
+.assume{list-style:none;padding:0!important;margin:0;counter-reset:a}
+.assume li{counter-increment:a;position:relative;padding-left:40px!important;margin-bottom:.8em}
+.assume li::before{content:"H" counter(a);position:absolute;left:0;top:2px;font:500 12px/1.6 var(--mono);color:var(--accent)}
+.prop{font:800 clamp(24px,3.2vw,34px)/1.15 "Bricolage Grotesque",var(--sans);letter-spacing:-.02em;color:var(--ink);margin:8px 0 24px}
+.hook dl{margin:14px 0 0;display:grid;gap:10px}
+.hook dt{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hook dd{margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.hook .why{border-top:1px solid var(--line);padding-top:10px}
+.hooks3{display:grid;gap:16px}
+@media (min-width:900px){.hooks3{grid-template-columns:repeat(3,1fr)}}
+.sb{list-style:none;padding:0;margin:0;display:grid;gap:22px}
+.sb li{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:start}
+.sb img{border-radius:6px;border:1px solid var(--line)}
+.sb .tc{font:500 12px/1.4 var(--mono);color:var(--accent);letter-spacing:.04em}
+.sb .shot{font-size:14.5px;line-height:1.45;margin:4px 0 6px;color:var(--ink)}
+.sb .vo{font-size:14px;line-height:1.45;color:var(--ink-2);margin:0 0 4px}
+.sb .vo b{font-weight:600}
+.sb .meta2{font:400 12px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+@media (min-width:720px){.sb{grid-template-columns:repeat(2,1fr);gap:28px 24px}}
+@media (min-width:1000px){.sb{grid-template-columns:repeat(5,1fr);gap:36px 20px}.sb li{grid-template-columns:1fr;gap:10px}}
+.script{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+.script td{border-top:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top;color:var(--ink-2)}
+.script td:first-child{font:500 12px/1.9 var(--mono);color:var(--muted);white-space:nowrap;width:96px}
+.script td:last-child{font:400 12px/1.9 var(--mono);color:var(--muted);width:30%}
+.script tr:last-child td{border-bottom:1px solid var(--line)}
+.script em{font-style:normal;color:var(--ink);font-weight:600}
+.count{font:500 12px/1.4 var(--mono);color:var(--muted);margin-top:10px}
+.copy{display:grid;gap:16px}
+@media (min-width:900px){.copy{grid-template-columns:repeat(3,1fr)}}
+.copy .card p{margin:0 0 10px}
+.copy .k{display:block;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.tags{font:400 13px/1.6 var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 28px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.matrix{border-collapse:collapse;min-width:560px;width:100%;font-size:14.5px}
+.matrix th,.matrix td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.matrix thead th{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.matrix tbody th{font-weight:600;white-space:nowrap}
+.matrix code{font:12px var(--mono);color:var(--ink-2);overflow-wrap:anywhere}
+.matrix tr:last-child td,.matrix tr:last-child th{border-bottom:0}
+.stages{list-style:none;padding:0!important;margin:0;display:grid;gap:14px}
+.stages li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:0!important}
+.stages .k{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.stages p{margin:6px 0 0!important;font-size:15px}
+.check{list-style:none;padding:0!important}
+.check li{position:relative;padding-left:28px}
+.check li::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border:1.5px solid var(--accent);border-radius:3px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="who" href="../">Guy Sphatt <span>· Portfolio</span></a><nav><a href="../brand-keelwright/">Brand</a><a href="../deck-keelwright/">Deck</a><a href="../case-study-cutline/">Case study</a><a href="../ugc-sprigly/" aria-current="page">Paid social</a><a href="../writing/">Writing</a></nav></div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <span class="concept">Concept · self-initiated project</span>
+  <p class="kicker">Paid social · UGC ad concept board</p>
+  <h1>Sprigly: <em>three hooks,</em> one body</h1>
+  <p class="lede">A creator-led ad system for a countertop sprouting kit: three opening hooks that all cut into the same 30-second body, a burned-in caption style, four aspect ratios and a test plan that says which result changes which decision. Sprigly is a fictional brand. Nothing here has run, so there are no results to report.</p>
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Creative strategy, scripting, storyboard, art direction (solo, self-initiated)</dd></div>
+    <div><dt>Platforms</dt><dd>TikTok, Reels, Meta feed, YouTube Shorts</dd></div>
+    <div><dt>Deliverables</dt><dd>3 hooks × 1 body × 2 CTAs, 30 s + 15 s, 9:16 / 4:5 / 1:1 / 16:9</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+  </dl>
+  <figure class="bleed">
+    <img src="img/hooks.png" width="1800" height="1100" alt="Three illustrated 9:16 phone frames side by side. Hook A shows a fridge drawer with a tub of wilted sprouts and the caption 'POV: the sprouts died in the drawer. Again.' Hook B is a dark close-up of a jar packed with sprouts as a hand twists off the mesh lid, captioned 'No soil. Just a jar.' Hook C shows a creator holding up a full jar, captioned 'No garden? It's a jar.'">
+    <figcaption>Hook first frames. All frames on this page are illustrated stand-ins for footage a hired creator would shoot.</figcaption>
+  </figure>
+</div></section>
+
+<!-- 01 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">01 · Brief &amp; insight</span><h2>Who it's for, and what <em>stops them</em></h2></div>
+  <div class="body"><div class="main measure">
+    <p><strong>The product.</strong> A wide glass jar, a stainless mesh lid and a tilted stand that lets the jar drain into a tray. Seeds come in refill packs (broccoli, radish, alfalfa mix). Soak, flip onto the stand, rinse twice a day, and sprouts are ready in a few days. No soil.</p>
+    <p><strong>Who (assumed).</strong> People who cook at home in small kitchens, renters and apartment cooks, who buy sprouts or fresh toppings now and then, like the idea of growing something, and don't have a garden. They already watch kitchen content with the sound off.</p>
+    <p><strong>The tension.</strong> They like something fresh and crunchy on top of a meal, but the store tub goes limp in the fridge drawer before they finish it, and "growing your own" sounds like a project.</p>
+    <p class="tag">Single-minded proposition</p>
+    <p class="prop">Sprouts that grow on your counter, with one job: rinse twice a day.</p>
+    <p><strong>Assumptions to test.</strong> None of these is a finding. Each hook exists to test one of them.</p>
+    <ul class="assume">
+      <li>Fridge-drawer waste is a stronger reason to stop scrolling than novelty. <span class="tag">Hook A</span></li>
+      <li>The process itself (lid twist, rinse, the full jar) is watchable enough to carry the open without a line of dialogue. <span class="tag">Hook B</span></li>
+      <li>"I don't have room to grow anything" is the main blocker, and naming it early earns the rest of the watch. <span class="tag">Hook C</span></li>
+      <li>The tilted stand, which drains the jar for you, is what makes the routine feel easy. It gets its own beat in the body.</li>
+    </ul>
+    <p class="note">Guardrails: no health or nutrition claims. Copy only says what the kit physically does (holds, drains, grows). Never promise a fixed number of days; it varies by seed.</p>
+  </div></div>
+</div></section>
+
+<!-- 02 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">02 · Hooks</span><h2>Three openings, <em>same body</em> from 0:03</h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">Each hook is 3 seconds and hands off to one shared bridge line, "I grow these on my counter now", which works after any of them. That keeps the hook as the only variable in round one.</p>
+    <div class="hooks3">
+      <div class="card hook"><span class="tag">Hook A · problem / POV</span><h3 class="brand">The fridge drawer</h3>
+        <dl><div><dt>First 3 s visual</dt><dd>Top-down shot of a crisper drawer sliding open: a plastic tub of limp, browning sprouts beside half a lemon.</dd></div>
+        <div><dt>On-screen text</dt><dd>POV: the sprouts died in the drawer. Again.</dd></div>
+        <div><dt>Spoken</dt><dd>"Every time I buy sprouts, they die in the fridge drawer."</dd></div>
+        <div class="why"><dt>Why it might stop the scroll</dt><dd>A small loss almost everyone recognises, shown before it's explained. "Again" makes it a pattern, not a one-off.</dd></div></dl></div>
+      <div class="card hook"><span class="tag">Hook B · satisfying / ASMR</span><h3 class="brand">The lid twist</h3>
+        <dl><div><dt>First 3 s visual</dt><dd>Macro: a hand twists the mesh lid off a jar packed with sprouts, then a rinse runs through. Close-mic sound, no music for the first second.</dd></div>
+        <div><dt>On-screen text</dt><dd>No soil. Just a jar.</dd></div>
+        <div><dt>Spoken</dt><dd>Nothing for 2 s, then, quietly: "No soil. Just a jar."</dd></div>
+        <div class="why"><dt>Why it might stop the scroll</dt><dd>Texture and sound land before any claim. It also shows the payoff (a full jar) up front.</dd></div></dl></div>
+      <div class="card hook"><span class="tag">Hook C · objection</span><h3 class="brand">"No room"</h3>
+        <dl><div><dt>First 3 s visual</dt><dd>Creator at the counter, deadpan, holds a full jar right up to the lens.</dd></div>
+        <div><dt>On-screen text</dt><dd>No garden? It's a jar.</dd></div>
+        <div><dt>Spoken</dt><dd>"You don't need a garden for this. You need a jar."</dd></div>
+        <div class="why"><dt>Why it might stop the scroll</dt><dd>It answers the objection before the viewer can form it, and a face talking to camera reads as a person, not an ad.</dd></div></dl></div>
+    </div>
+  </div></div>
+</div></section>
+
+<!-- 03 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">03 · Storyboard</span><h2>30 seconds, <em>ten beats</em></h2></div>
+  <p class="measure" style="color:var(--ink-2);margin:0 0 32px">Shown with Hook A. Frames are illustrated stand-ins for creator-shot footage. Creator lines are a script for a hired creator to perform, not a testimonial. Music: one light, plucky library or commissioned bed under the whole spot, ducked under speech.</p>
+  <ol class="sb">
+    <li><img src="img/f01.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 1: open fridge drawer with a tub of wilted sprouts, caption 'POV: the sprouts died in the drawer. Again.'"><div><div class="tc">F01 · 0:00–0:03</div><p class="shot">Top-down, drawer slides open. Hook A.</p><p class="vo"><b>VO:</b> "Every time I buy sprouts, they die in the fridge drawer."</p><p class="meta2">SFX: drawer slide, fridge hum</p></div></li>
+    <li><img src="img/f02.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 2: smiling creator at a kitchen counter holding up a jar full of sprouts, caption 'I grow these on my counter now.'"><div><div class="tc">F02 · 0:03–0:06</div><p class="shot">Hard cut to creator, mid-shot, jar raised. Shared bridge for all hooks.</p><p class="vo"><b>VO:</b> "I grow these on my counter now. Right here."</p><p class="meta2">Music in · jar tap on glass</p></div></li>
+    <li><img src="img/f03.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 3: a hand tips a spoon of seeds into an empty glass jar, caption 'One spoon of seeds.'"><div><div class="tc">F03 · 0:06–0:09</div><p class="shot">Side-on close-up, seeds fall into the empty jar.</p><p class="vo"><b>VO:</b> "One spoon of seeds in the jar."</p><p class="meta2">SFX: seed patter on glass</p></div></li>
+    <li><img src="img/f04.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 4: tap filling the lidded jar with water through the mesh lid, a small moon in the corner, caption 'Water in. Soak overnight.'"><div><div class="tc">F04 · 0:09–0:12</div><p class="shot">Tap fills the jar through the mesh lid. Moon sticker pops in for "overnight".</p><p class="vo"><b>VO:</b> "Water in through the lid, and they soak overnight."</p><p class="meta2">SFX: tap run, soft pop</p></div></li>
+    <li><img src="img/f05.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 5: the jar sits upside down at an angle on a wire stand, dripping into a terracotta tray, caption 'Upside down = it drains.'"><div><div class="tc">F05 · 0:12–0:15</div><p class="shot">Hero product beat. Jar flipped onto the tilted stand, drips into the tray.</p><p class="vo"><b>VO:</b> "Then it sits upside down on this stand, so it drains."</p><p class="meta2">SFX: glass on steel, two drips</p></div></li>
+    <li><img src="img/f06.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 6: a hand holds the jar under the tap, with AM and PM clocks beside it, caption 'Rinse twice a day. That's it.'"><div><div class="tc">F06 · 0:15–0:18</div><p class="shot">Rinse under the tap. AM / PM clock graphics.</p><p class="vo"><b>VO:</b> "Rinse it twice a day. That's honestly the whole job."</p><p class="meta2">SFX: rinse, swish, clock tick ×2</p></div></li>
+    <li><img src="img/f07.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 7: four jars in a row showing seeds soaking, then early sprouts, then a full jar, labelled Soak, Rinse, Rinse, A few days, caption 'A few days later…'"><div><div class="tc">F07 · 0:18–0:22</div><p class="shot">Locked-off time-lapse, same spot, same time each day. Shot over real days.</p><p class="vo"><b>VO:</b> "A few days later…"</p><p class="meta2">Music lift · rising swell</p></div></li>
+    <li><img src="img/f08.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 8: a jar packed with sprouts next to a slice of toast piled with sprouts on a plate, caption 'Full jar → sandwich.'"><div><div class="tc">F08 · 0:22–0:25</div><p class="shot">Lid off, pinch out, pile onto toast. The payoff.</p><p class="vo"><b>VO:</b> "…a full jar. And it's on my sandwich."</p><p class="meta2">SFX: crunch (real recording)</p></div></li>
+    <li><img src="img/f09.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 9: overhead flat lay of the jar, mesh lid, stand and three seed refill packs for broccoli, radish and alfalfa mix, caption 'Jar, lid, stand. Refills when you run out.'"><div><div class="tc">F09 · 0:25–0:28</div><p class="shot">Overhead flat lay: everything in the box, plus refills.</p><p class="vo"><b>VO:</b> "Jar, mesh lid, stand. Seed refills when you run out."</p><p class="meta2">SFX: three soft taps, one per item</p></div></li>
+    <li><img src="img/f10.png" width="1080" height="1920" loading="lazy" alt="Storyboard frame 10: green end card with the sprigly wordmark, the jar on its stand and a button reading 'Start your first jar'."><div><div class="tc">F10 · 0:28–0:30</div><p class="shot">End card. CTA swaps per test cell (see 07).</p><p class="vo"><b>VO:</b> "Start your first jar."</p><p class="meta2">Music button · clean out</p></div></li>
+  </ol>
+</div></section>
+
+<!-- 04 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">04 · Script</span><h2>The creator read, and a <em>15-second recut</em></h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">Written to be said, not read: short sentences, one action per line, every line matched to a picture. The 15 s version is a recut that keeps the routine (seeds, soak, drain, rinse, payoff), not the first half of the 30.</p>
+    <div class="grid2" style="margin-top:28px">
+      <div><h3>30 s · Hook A</h3>
+        <table class="script"><tbody>
+          <tr><td>0:00–0:03</td><td><em>Every time I buy sprouts, they die in the fridge drawer.</em></td><td>F01</td></tr>
+          <tr><td>0:03–0:06</td><td>I grow these on my counter now. Right here.</td><td>F02</td></tr>
+          <tr><td>0:06–0:09</td><td>One spoon of seeds in the jar.</td><td>F03</td></tr>
+          <tr><td>0:09–0:12</td><td>Water in through the lid, and they soak overnight.</td><td>F04</td></tr>
+          <tr><td>0:12–0:15</td><td>Then it sits upside down on this stand, so it drains.</td><td>F05</td></tr>
+          <tr><td>0:15–0:18</td><td>Rinse it twice a day. That's honestly the whole job.</td><td>F06</td></tr>
+          <tr><td>0:18–0:22</td><td>A few days later…</td><td>F07</td></tr>
+          <tr><td>0:22–0:25</td><td>…a full jar. And it's on my sandwich.</td><td>F08</td></tr>
+          <tr><td>0:25–0:28</td><td>Jar, mesh lid, stand. Seed refills when you run out.</td><td>F09</td></tr>
+          <tr><td>0:28–0:30</td><td><em>Start your first jar.</em></td><td>F10 · CTA 1</td></tr>
+        </tbody></table>
+        <p class="count">83 spoken words · swap line 1 for Hook B or C</p>
+      </div>
+      <div><h3>15 s · recut</h3>
+        <table class="script"><tbody>
+          <tr><td>0:00–0:03</td><td><em>You don't need a garden for this. You need a jar.</em></td><td>Round-1 winning hook (C shown)</td></tr>
+          <tr><td>0:03–0:06</td><td>Seeds in, water in, soak overnight.</td><td>F03 → F04, fast cuts</td></tr>
+          <tr><td>0:06–0:09</td><td>Upside down on the stand, rinse twice a day.</td><td>F05 → F06</td></tr>
+          <tr><td>0:09–0:12</td><td>A few days later, it's on my sandwich.</td><td>F07 → F08</td></tr>
+          <tr><td>0:12–0:15</td><td><em>Start your first jar.</em></td><td>F10</td></tr>
+        </tbody></table>
+        <p class="count">38 spoken words · flat lay (F09) dropped; the kit stays visible in every shot</p>
+      </div>
+    </div>
+    <p class="note">Every line here is a script for a hired creator to perform in their own words and rhythm. It is not a quote from a real customer.</p>
+  </div></div>
+</div></section>
+
+<!-- 05 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">05 · Caption &amp; copy</span><h2>Burned-in captions, and the <em>words around the ad</em></h2></div>
+  <div class="body"><div class="main">
+    <figure>
+      <img src="img/caption-spec.png" width="1600" height="1000" loading="lazy" alt="Caption style frame: a phone mock-up of the rinse shot with the caption 'Rinse twice a day. That's it.' beside type, length, keyword and placement rules and three example captions in ink on white slabs with one green keyword each.">
+      <figcaption>Caption system: ink on white slabs, one sprout-green keyword, three lines at most.</figcaption>
+    </figure>
+    <div class="copy">
+      <div class="card"><span class="tag">TikTok</span>
+        <p style="margin-top:10px"><span class="k">Caption</span>my sprouts kept dying in the fridge drawer so now they live on my counter. rinse twice a day, that's it.</p>
+        <p><span class="k">CTA button</span>Shop now</p>
+        <p class="tags">#fyp #foryou #kitchentok #sprouting #growyourown #smallkitchen #homecooking</p></div>
+      <div class="card"><span class="tag">Instagram Reels</span>
+        <p style="margin-top:10px"><span class="k">Caption</span>No soil, no garden, no more fridge-drawer funerals. One jar, a tilted stand, rinse twice a day.</p>
+        <p><span class="k">CTA button</span>Shop now</p>
+        <p class="tags">#reels #explore #sprouts #growyourown #countertopgarden #kitchenideas #apartmentliving</p></div>
+      <div class="card"><span class="tag">Meta feed (4:5)</span>
+        <p style="margin-top:10px"><span class="k">Primary text</span>Sprouts, grown on your counter. One spoon of seeds, a mesh lid, and a tilted stand that drains the jar for you. Rinse twice a day; they're ready in a few days.</p>
+        <p><span class="k">Headline</span>Your first jar is a few days away</p>
+        <p><span class="k">Description</span>Jar, mesh lid, stand + seed refills</p>
+        <p><span class="k">CTA button</span>Shop now</p>
+        <p class="tags">#sprouting #growyourown #kitchenideas</p></div>
+    </div>
+    <p class="note">Hashtags mix broad reach tags with niche ones and are tuned per platform: native slang on TikTok, discovery tags on Reels, and only a light set on Meta, where the copy does the work.</p>
+  </div></div>
+</div></section>
+
+<!-- 06 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">06 · Aspect cutdowns</span><h2>One key frame, <em>four placements</em></h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">9:16 is the master. 4:5 and 1:1 are reframed around the jar and tray, and the caption gets shorter as the frame shrinks. 16:9 is re-laid out rather than cropped: product on the left, copy and button on the right.</p>
+    <figure>
+      <img src="img/aspects.png" width="1800" height="1100" loading="lazy" alt="The jar-on-stand key frame laid out at 9:16, 4:5, 1:1 and 16:9. Hatched terracotta zones mark the approximate platform UI overlay areas and green dashed boxes mark the text-safe area for each ratio.">
+      <figcaption>Hatched: approximate platform UI zones (top bar, side action rail, bottom caption/CTA). These are working guides, checked against each platform's current specs before delivery. 4:5 and 1:1 carry no hatched zones because feed UI sits outside the frame there; they keep a margin instead.</figcaption>
+    </figure>
+  </div></div>
+</div></section>
+
+<!-- 07 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">07 · Test plan</span><h2>Six ads, and <em>what each result decides</em></h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">3 hooks × 1 body × 2 CTAs = six ads, same audience, even budget per cell. Only one thing changes per comparison. Results are read against the account's own baseline, not against outside benchmarks.</p>
+    <div class="scroll"><table class="matrix">
+      <thead><tr><th></th><th>CTA 1 · "Start your first jar"</th><th>CTA 2 · "Get the starter kit"</th></tr></thead>
+      <tbody>
+        <tr><th>Hook A · problem</th><td><code>SPR_UGC_HA_B1_C1_916</code></td><td><code>SPR_UGC_HA_B1_C2_916</code></td></tr>
+        <tr><th>Hook B · ASMR</th><td><code>SPR_UGC_HB_B1_C1_916</code></td><td><code>SPR_UGC_HB_B1_C2_916</code></td></tr>
+        <tr><th>Hook C · objection</th><td><code>SPR_UGC_HC_B1_C1_916</code></td><td><code>SPR_UGC_HC_B1_C2_916</code></td></tr>
+      </tbody></table></div>
+    <ol class="stages">
+      <li><span class="k">Stage 1 · hooks</span><p><strong>Read:</strong> thumb-stop / 3-second view rate per hook, both CTA cells pooled (the CTA hasn't been seen yet at 0:03). <strong>Decides:</strong> which hook moves on. If all three are weak, the problem is the opening idea, so write new hooks and leave the body alone.</p></li>
+      <li><span class="k">Stage 2 · body</span><p><strong>Read:</strong> hold rate and where people drop off on the winning hook, beat by beat. <strong>Decides:</strong> which beat to recut. A drop at F05 means the stand needs a clearer demo; a drop at F07 means the time-lapse is too slow.</p></li>
+      <li><span class="k">Stage 3 · CTA</span><p><strong>Read:</strong> CTR, then CPA, CTA 1 vs CTA 2 on the winning hook. <strong>Decides:</strong> the end card for scaling. If CTR is strong but CPA is weak, the ad is doing its job and the landing page or offer needs work.</p></li>
+      <li><span class="k">Stage 4 · format</span><p><strong>Read:</strong> the same metrics for the 15 s recut and the 4:5 / 1:1 versions. <strong>Decides:</strong> what goes into each placement, and whether the 15 s version replaces the 30 s anywhere.</p></li>
+    </ol>
+    <p class="note">Order matters: hooks first, then body, then CTA. Each stage locks one variable before the next is opened. No targets are set here because this is a concept with no account data behind it.</p>
+  </div></div>
+</div></section>
+
+<!-- 08 -->
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="num">08 · Production notes</span><h2>Creator brief, <em>one page</em></h2></div>
+  <div class="body"><div class="main">
+    <div class="cards">
+      <div class="card"><h3>Wardrobe</h3><p>Solid, muted colours: oat, olive, rust. No logos or text. Sleeves pushed up, because hands are on camera in most shots. Nothing shiny near the jar.</p></div>
+      <div class="card"><h3>Light</h3><p>Window light from the side, morning. Overheads off. A warm under-cabinet light is fine as a practical. Glass picks up reflections, so angle the jar off the window.</p></div>
+      <div class="card"><h3>Kitchen setup</h3><p>A real, lived-in counter with the clutter cleared to one cutting board and one plant. A visible tap, ideally a gooseneck. Stand and tray at counter height, never on a table.</p></div>
+      <div class="card"><h3>Sound</h3><p>Phone or lav close for dialogue. Record wet sounds separately and close-mic: seed pour, tap, lid twist, rinse, drips, crunch. Plus 10 s of room tone.</p></div>
+    </div>
+    <h3 style="margin-top:36px">Shot list</h3>
+    <ul>
+      <li><strong>A-roll:</strong> bridge line and CTA, 3 takes each; Hook C to camera, 3 takes; Hook A spoken line as a wild take.</li>
+      <li><strong>Hook A:</strong> top-down fridge drawer open, with store-bought sprouts past their best (bought for the shoot).</li>
+      <li><strong>Hook B:</strong> macro lid twist on a full jar, then a rinse through the mesh. Hold each shot 2 s longer than you think.</li>
+      <li><strong>Process:</strong> seed spoon, tap fill through the lid, flip onto the stand, drip macro, AM rinse, PM rinse.</li>
+      <li><strong>Time-lapse:</strong> phone on a tripod, same spot, same time every day until the jar is full. Ship the kit early: this needs real days.</li>
+      <li><strong>Payoff:</strong> lid off, pinch out, pile onto toast, one honest bite.</li>
+      <li><strong>Flat lay:</strong> overhead of jar, lid, stand and the three refill packs.</li>
+    </ul>
+    <h3 style="margin-top:28px">Deliverables checklist</h3>
+    <ul class="check">
+      <li>Raw vertical 4K, plus a wider safety take of each process shot for the 16:9 and 1:1 reframes</li>
+      <li>All A-roll takes, unedited, with the slate spoken at the head</li>
+      <li>Separate close-mic sound files and room tone</li>
+      <li>Time-lapse stills or clips for every day, same framing</li>
+      <li>Paid-usage and whitelisting rights agreed in the contract before the shoot</li>
+      <li>Creator approves the final script wording, so the lines sound like them</li>
+    </ul>
+  </div></div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>Guy Sphatt · Object Bloom</span><span><a href="https://objectbloom.com">objectbloom.com</a> · <a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a></span></div></footer>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en" style="--piece:#D9411E">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutline case study</title>
+<meta name="description" content="Cutline: a concept for video review between editors and the people who approve their cuts. Self-initiated product design case study by Guy Sphatt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/pf.css">
+<style>
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --piece:#FF6A47; } }
+:root[data-theme="dark"]{ --piece:#FF6A47; }
+.hero-shot{margin:48px 0 0}
+.hero-shot img{border-radius:8px}
+.lst{list-style:none;padding:0!important;margin:0 0 1em}
+.lst li{padding:12px 0;border-top:1px solid var(--line);margin:0!important}
+.lst li:last-child{border-bottom:1px solid var(--line)}
+.lst b{color:var(--ink);font-weight:600}
+.k2{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+.jtbd{width:100%;border-collapse:collapse;font-size:15.5px;margin:8px 0 0}
+.jtbd th{font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 16px 10px 0;border-bottom:1px solid var(--line)}
+.jtbd td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+.jtbd td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+@media (max-width:719px){
+  .jtbd thead{display:none}
+  .jtbd, .jtbd tbody, .jtbd tr, .jtbd td{display:block;width:100%}
+  .jtbd tr{padding:14px 0;border-bottom:1px solid var(--line)}
+  .jtbd td{border:0;padding:3px 0}
+  .jtbd td::before{content:attr(data-l);display:block;font:500 11px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .jtbd td:first-child::before{content:none}
+}
+.pr{counter-reset:p}
+.pr .card{counter-increment:p}
+.pr .card::before{content:"0" counter(p);display:block;font:500 12px/1 var(--mono);color:var(--accent);margin-bottom:12px;letter-spacing:.06em}
+.crop{position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:#0F1012}
+.crop img{max-width:none;border:0;border-radius:0}
+.crop.thread{aspect-ratio:440/478}
+.crop.thread img{width:363.64%;margin-left:-263.64%;margin-top:-12.73%}
+.crop.tl{aspect-ratio:676/245}
+.crop.tl img{width:236.69%;margin-left:-3.55%;margin-top:-103.55%}
+.mob{max-width:560px}
+.dec{display:grid;gap:4px}
+.dec b{color:var(--ink)}
+code{font:14px var(--mono);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="who" href="../">Guy Sphatt <span>· Portfolio</span></a><nav><a href="../brand-keelwright/">Brand</a><a href="../deck-keelwright/">Deck</a><a href="../case-study-cutline/" aria-current="page">Case study</a><a href="../ugc-sprigly/">Paid social</a><a href="../writing/">Writing</a></nav></div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <span class="concept">Concept · self-initiated project</span>
+  <p class="kicker">Product design case study · video review</p>
+  <h1>Cutline: feedback that lands <em>on the frame</em>.</h1>
+  <p class="lede">Notes on a video cut usually arrive as texts, emails and calls with timestamps like “around the middle”. Cutline is a concept for a review tool where every note is pinned to a frame and tied to a version, and the editor gets an ordered change list instead of an inbox.</p>
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Product design, UX, UI (solo, self-initiated)</dd></div>
+    <div><dt>Scope</dt><dd>Research, flows, wireframes, hi-fi desktop + mobile, design system snippet</dd></div>
+    <div><dt>Tools</dt><dd>HTML/CSS/SVG prototypes</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+  </dl>
+  <figure class="hero-shot">
+    <img src="img/hi-review.png" width="1600" height="1000" alt="Cutline review screen: a dark video player with a coral box drawn around the title and a pinned note, a timeline with numbered note markers and a hatched conflict span, and a notes thread on the right led by a conflict card.">
+    <figcaption>Review screen, round 3. Sample data; Cutline is a fictional product.</figcaption>
+  </figure>
+</div></section>
+
+<section class="sec" id="problem"><div class="wrap">
+  <div class="sec-head"><span class="num">01 · Problem</span><h2>The cut is precise. The feedback isn't.</h2></div>
+  <div class="body"><div class="main measure">
+    <p>An editor works to the frame. The people approving the cut respond in whatever channel is open: a text on the train, a reply-all, a call where someone types notes afterwards. By the time notes reach the timeline they have lost the three things an editor needs: <strong>where</strong>, <strong>on which version</strong> and <strong>whose call it is</strong>.</p>
+    <ul class="lst">
+      <li><b>Vague location.</b> “Around the middle” means a scrub through the whole film to guess.</li>
+      <li><b>Wrong version.</b> Notes written on v2 arrive after v3 has gone out.</li>
+      <li><b>Contradictions.</b> Two stakeholders ask for opposite things, and the editor quietly picks one without the authority to.</li>
+      <li><b>No sense of done.</b> Nobody can see which notes are fixed, so old ones come back.</li>
+    </ul>
+    <p class="note">Design question: how might we let the people who approve a cut give feedback as precise as the cut itself, without asking them to learn an editing tool?</p>
+  </div></div>
+</div></section>
+
+<section class="sec" id="research"><div class="wrap">
+  <div class="sec-head"><span class="num">02 · Research</span><h2>Desk research, my own review rounds, and what I'm assuming.</h2></div>
+  <div class="body"><div class="main">
+    <div class="cards">
+      <div class="card"><span class="k2">Desk research</span><h3>How review tools generally work</h3><p>Frame-accurate comments and drawing on the frame are the norm. Most tools treat versions as separate uploads with separate threads, expect reviewers to sign in, and stop at the comment: deciding between conflicting notes and getting notes into the editor's timeline are left to people.</p></div>
+      <div class="card"><span class="k2">Own-workflow audit</span><h3>Running client review rounds since 2019</h3><p>As a freelance editor and motion designer I've run review rounds for creators, brands and agencies. The pattern repeats: notes spread across channels, I rebuild one list by hand, and I'm the one who notices that two people asked for opposite things.</p></div>
+    </div>
+    <figure>
+      <img src="img/audit.png" width="1600" height="900" loading="lazy" alt="Heuristic audit of feedback by text, email and call: illustrative message cards with vague notes on the left, numbered against five findings on the right, each mapped to a usability heuristic and a Cutline feature.">
+      <figcaption>Heuristic audit of the status quo. The messages are illustrative examples written for this case study.</figcaption>
+    </figure>
+    <div class="grid2" style="margin-top:8px">
+      <div>
+        <h3>Assumptions to validate</h3>
+        <ul>
+          <li>Approvers will pin a note on a frame if it costs no sign-up.</li>
+          <li>Most conflicts are visible as two notes on overlapping spans.</li>
+          <li>Owners will accept being asked to decide before the editor starts.</li>
+          <li>Editors want notes inside their NLE as markers, not in a browser tab.</li>
+          <li>Reviewers will confirm a fix if it's one tap on the changed span.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Out of scope</h3>
+        <ul>
+          <li>Editing in the browser. Cutline reviews; the NLE edits.</li>
+          <li>Asset management, delivery specs and billing.</li>
+          <li>Real-time co-viewing. Review here is asynchronous.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:28px">Jobs to be done</h3>
+    <table class="jtbd">
+      <thead><tr><th>Persona</th><th>When…</th><th>I want to…</th><th>So I can…</th></tr></thead>
+      <tbody>
+        <tr><td>Editor (freelancer)</td><td data-l="When…">a round of notes comes in</td><td data-l="I want to…">get one ordered list, each note at its exact frame, with conflicts already settled</td><td data-l="So I can…">make the changes once and send the next version without a recap call</td></tr>
+        <tr><td>Approver (creator / brand lead)</td><td data-l="When…">I watch a cut between meetings, often on my phone</td><td data-l="I want to…">point at the moment and say what's wrong, then sign off on the version I saw</td><td data-l="So I can…">trust that what ships is what I approved</td></tr>
+        <tr><td>Producer</td><td data-l="When…">several people review the same cut</td><td data-l="I want to…">see who has replied, what's open and where people disagree</td><td data-l="So I can…">close the round on time without chasing notes by hand</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</div></section>
+
+<section class="sec" id="principles"><div class="wrap">
+  <div class="sec-head"><span class="num">03 · Principles</span><h2>Four rules every screen had to pass.</h2></div>
+  <div class="body"><div class="main">
+    <div class="cards pr">
+      <div class="card"><h3>Anchor everything to a frame</h3><p>No note exists without a timecode and frame. The composer is always armed with the playhead position.</p></div>
+      <div class="card"><h3>The version is the context</h3><p>Every note, fix and sign-off belongs to a round. Open notes carry forward; approval never does.</p></div>
+      <div class="card"><h3>Decide before you edit</h3><p>Disagreement is surfaced to the owner, not absorbed by the editor. Conflicts block their span of the change list.</p></div>
+      <div class="card"><h3>Light for reviewers, complete for editors</h3><p>A reviewer needs a link and a first name. The editor gets the full list, status and export.</p></div>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="sec" id="flows"><div class="wrap">
+  <div class="sec-head"><span class="num">04 · Flows</span><h2>One round, four roles, one gate.</h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">The flow is built around a single gate: a note only joins the editor's change list once it is pinned, on the current round, and not contradicted. If two reviewers pin opposing notes on the same span, the owner decides first and the editor waits.</p>
+    <figure>
+      <img src="img/flow.png" width="1600" height="900" loading="lazy" alt="Swimlane user flow for one review round across editor, producer, reviewers and owner: upload, share link, pin notes, a conflict decision diamond routing to the owner, change list, marker export, next upload, confirm fixes and approve.">
+      <figcaption>User flow for a review round (vN → vN+1).</figcaption>
+    </figure>
+  </div></div>
+</div></section>
+
+<section class="sec" id="wireframes"><div class="wrap">
+  <div class="sec-head"><span class="num">05 · Wireframes</span><h2>Greyscale first, to argue about structure, not colour.</h2></div>
+  <div class="body"><div class="main">
+    <figure>
+      <img src="img/wf-review.png" width="1600" height="900" loading="lazy" alt="Greyscale wireframe of the review screen with lettered annotations: frame as canvas, timeline of note markers with a hatched conflict span, conflict card at the top of the thread, armed composer, and round tabs.">
+      <figcaption>Review screen wireframe with annotations.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/wf-set.png" width="1600" height="900" loading="lazy" alt="Greyscale wireframes of the compare wipe view, the change list with one locked dashed row, and the mobile reviewer screen.">
+      <figcaption>Compare, change list and mobile reviewer wireframes.</figcaption>
+    </figure>
+    <p class="note">Biggest structural call: the change list is its own screen, not a filter on the thread. The editor works it in a different mode (doing, not discussing) and often on a second monitor next to the edit.</p>
+  </div></div>
+</div></section>
+
+<section class="sec" id="screens"><div class="wrap">
+  <div class="sec-head"><span class="num">06 · Hi-fi screens</span><h2>A dark editing-room UI with one colour for “look here”.</h2></div>
+  <div class="body"><div class="main">
+    <h3>Review: frame-pinned notes, rounds, conflict flag</h3>
+    <p class="measure">Click the frame to pin, drag to draw. Notes from v2 that are still open arrive tagged “Carried from v2”. When Theo and Ines pin opposing notes on the same span, the span turns hatched and a conflict card asks Mara, the owner, to pick before the editor sees either.</p>
+    <div class="grid2" style="margin:24px 0 8px">
+      <figure><div class="crop thread"><img src="img/hi-review.png" width="1600" height="1000" loading="lazy" alt="Detail of the notes thread: a conflict card with two opposing notes and owner decision buttons, an open note carried from v2, a note resolved in v3 awaiting confirmation, and a confirmed note."></div><figcaption>Detail: thread states. Sample data.</figcaption></figure>
+      <figure><div class="crop tl"><img src="img/hi-review.png" width="1600" height="1000" loading="lazy" alt="Detail of the timeline: playhead timecode, thumbnail strip, numbered note markers and a hatched conflict span with a legend."></div><figcaption>Detail: timeline markers and conflict span. Sample data.</figcaption></figure>
+    </div>
+
+    <h3 style="margin-top:40px">Compare: v2 vs v3 at the same timecode</h3>
+    <p class="measure">Wipe for grade and framing, side by side for timing. The scrubber shades only the spans where notes were marked “Resolved in v3”, so a reviewer checks the fixes instead of rewatching the film, and confirms each one in place.</p>
+    <figure>
+      <img src="img/hi-compare.png" width="1600" height="1000" loading="lazy" alt="Compare view in wipe mode: the left half shows v2 with a warmer grade and a centred title, the right half shows v3 cooler with the title moved; a coral wipe handle divides them. Below, a dual timeline shades changed spans; a side panel lists what changed.">
+      <figcaption>Compare, wipe mode, with side-by-side as the other option. Sample data.</figcaption>
+    </figure>
+
+    <h3 style="margin-top:40px">Change list: the round as a checklist, exported as markers</h3>
+    <p class="measure">The round's notes become an ordered checklist. A locked row means the owner hasn't decided yet. Export writes the open notes as timeline markers at the exact frame (XML, EDL or CSV) so the editor never re-types a note.</p>
+    <figure>
+      <img src="img/hi-changes.png" width="1600" height="1000" loading="lazy" alt="Change list for round 3: six notes ordered by timecode with frame thumbnails and statuses (confirmed, resolved in v3 awaiting confirmation, a dashed locked row waiting for the owner, and open notes), beside an export panel for XML markers, EDL or CSV with a marker preview.">
+      <figcaption>Change list and marker export. Sample data.</figcaption>
+    </figure>
+
+    <h3 style="margin-top:40px">Mobile reviewer: guest comment, version-bound approval</h3>
+    <p class="measure">In my own rounds, approvers often watch on a phone. The reviewer opens a link, gives a first name, taps to pin and draws with thumb-sized tools. The approve button names the version it signs, and a new upload needs a new sign-off.</p>
+    <figure class="mob">
+      <img src="img/hi-mobile.png" width="900" height="1200" loading="lazy" alt="Phone screen of a guest reviewer on v3: video frame with a drawn circle and pin, scrubber with markers and a hatched conflict span, a note composer armed with the timecode, a warning that another reviewer pinned an opposing note, and an Approve v3 button with a note that sign-off applies to v3 only.">
+      <figcaption>Mobile reviewer with callouts. Sample data.</figcaption>
+    </figure>
+  </div></div>
+</div></section>
+
+<section class="sec" id="system"><div class="wrap">
+  <div class="sec-head"><span class="num">07 · Design system</span><h2>Status is never colour alone.</h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">Signal coral is reserved for things that need attention: open notes, the playhead, conflicts and the primary action. The secondary periwinkle means “fixed, waiting for you”. Every state pairs colour with an icon, ring or hatch, so it still reads for colour-blind reviewers and on a phone in daylight. Timecodes are always monospaced so digits don't jump during playback.</p>
+    <figure>
+      <img src="img/ds.png" width="1600" height="1000" loading="lazy" alt="Design system snippet: colour tokens from surface-0 to secondary with hex values, a Geist and Geist Mono type ramp, five comment states, and timeline marker anatomy showing pin, resolved marker, conflict span and playhead.">
+      <figcaption>Tokens, type ramp, comment states and marker anatomy.</figcaption>
+    </figure>
+  </div></div>
+</div></section>
+
+<section class="sec" id="outcome"><div class="wrap">
+  <div class="sec-head"><span class="num">08 · Outcome</span><h2>Decisions, trade-offs, and what I'd measure.</h2></div>
+  <div class="body"><div class="main">
+    <p class="measure">This is an unbuilt, untested concept, so the outcome is a set of design decisions with their costs, not results.</p>
+    <ul class="lst">
+      <li class="dec"><b>Conflicts block the change list.</b> Editors never arbitrate silently. Cost: one slow owner can hold up a span, so the producer gets a nudge, and the rest of the list stays workable.</li>
+      <li class="dec"><b>Guests comment without accounts.</b> No sign-up wall for approvers. Cost: identity is weaker, so approval asks for a confirmed name and is recorded against one version only.</li>
+      <li class="dec"><b>Approval never carries forward.</b> Notes carry into the next round; sign-off doesn't. Cost: one extra tap per round, in exchange for no “but I approved the old one”.</li>
+      <li class="dec"><b>Markers out, not edits in.</b> Cutline hands notes to the NLE instead of trying to be one. Cost: every NLE reads markers a little differently.</li>
+    </ul>
+    <div class="grid2" style="margin-top:28px">
+      <div>
+        <h3>What I'd measure</h3>
+        <ul>
+          <li>Rounds per approved cut</li>
+          <li>Time from round opened to approval</li>
+          <li>Notes reopened after “Resolved”</li>
+          <li>Conflicts raised per round, and time to owner decision</li>
+          <li>Guest reviewers who open a link and post a note</li>
+          <li>Notes the editor still re-types by hand</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Open questions</h3>
+        <ul>
+          <li>Should a conflict be detected only by overlap, or also by meaning (“louder” vs “quieter”)?</li>
+          <li>Who owns a cut when the brand lead and the creator are both approvers?</li>
+          <li>How should audio-only notes appear on a frame-first canvas?</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="sec" id="next"><div class="wrap">
+  <div class="sec-head"><span class="num">Next steps</span><h2>From concept to evidence.</h2></div>
+  <div class="body"><div class="main measure">
+    <ol>
+      <li>Put the clickable prototype in front of editors, approvers and producers, starting with the conflict flag and guest approval.</li>
+      <li>Test each assumption above with a task, not a question.</li>
+      <li>Spike the marker export round-trip into a few common NLEs before designing more UI around it.</li>
+      <li>Run an accessibility pass on the dark UI: contrast, focus order, captions on the player.</li>
+    </ol>
+  </div></div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>Guy Sphatt · Object Bloom</span><span><a href="https://objectbloom.com">objectbloom.com</a> · <a href="https://www.linkedin.com/in/guysphatt">LinkedIn</a></span></div></footer>
+</body>
+</html>
